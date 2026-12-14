@@ -247,6 +247,36 @@ class Odoo:
         return {fila["name"]: fila for fila in filas}
 
 
+def id_de_venezuela(odoo):
+    return odoo.llamar("res.country", "search_read", domain=[["code", "=", "VE"]], fields=["code"])[0]["id"]
+
+
+def modulos_de_otro_pais(odoo):
+    """Módulos instalados que son propios de países distintos de Venezuela (p. ej. la nómina de EE. UU.)."""
+    venezuela = id_de_venezuela(odoo)
+    filas = odoo.llamar("ir.module.module", "search_read",
+                        domain=[["state", "=", "installed"], ["country_ids", "!=", False]],
+                        fields=["name", "country_ids"])
+    return sorted(f["name"] for f in filas if venezuela not in f["country_ids"])
+
+
+def contactos_de_otro_pais(odoo):
+    return odoo.llamar("res.partner", "search_count",
+                       domain=[["country_id", "!=", False], ["country_id", "!=", id_de_venezuela(odoo)]])
+
+
+def quitar_pais_de_fabrica(odoo):
+    """La compañía de fábrica nace en EE. UU. y Odoo instala solo los módulos del país de cada compañía:
+    hay que quitarle el país ANTES de instalar nada. El instalador le pone Venezuela después."""
+    companias = odoo.llamar("res.company", "search_read", domain=[], fields=["name", "country_id"])
+    venezuela = id_de_venezuela(odoo)
+    for compania in companias:
+        pais = compania["country_id"]
+        if len(companias) == 1 and pais and pais[0] != venezuela:
+            print("  «%s» estaba en %s: se le quita el país antes de instalar." % (compania["name"], pais[1]))
+            odoo.llamar("res.company", "write", ids=[compania["id"]], vals={"country_id": False})
+
+
 def clave_de_api():
     clave = os.environ.get("ODOO_API_KEY") or getpass.getpass(
         "Clave de API del administrador (no se muestra ni se guarda): ")
@@ -297,9 +327,19 @@ def asegurar_modulos(odoo, permitir_demo):
         raise Fallo("Esta base trae DATOS DE EJEMPLO de Odoo (compañías de EE. UU., contactos, productos): no es "
                     "la base limpia que se busca. Use la rama de producción del proyecto, que no los carga. "
                     "Solo para ensayar en una rama de desarrollo, agregue --permitir-demo.")
+    ajenos = modulos_de_otro_pais(odoo)
+    if ajenos:
+        raise Fallo("Esta base ya tiene módulos de otro país (%s), con sus contactos y datos. No sirve como base "
+                    "limpia: cree el proyecto de nuevo y ejecute este script sobre la base recién creada."
+                    % ", ".join(ajenos))
+    if any(modulos[n]["state"] != "installed" for n in MODULOS):
+        quitar_pais_de_fabrica(odoo)
     for nombre in MODULOS:
         if modulos[nombre]["state"] != "installed":
             instalar_modulo(odoo, nombre, [modulos[nombre]["id"]])
+    ajenos = modulos_de_otro_pais(odoo)
+    if ajenos:
+        raise Fallo("Se instalaron módulos de otro país: %s. Avise antes de seguir." % ", ".join(ajenos))
 
 
 def evaluar(diag):
@@ -309,6 +349,10 @@ def evaluar(diag):
     for nombre, estado in diag["modulos"].items():
         resultado.append((estado == "installed", "módulo %s instalado (estado: %s)" % (nombre, estado)))
     resultado.append((not diag["datos_de_ejemplo"], "la base no trae datos de ejemplo de Odoo"))
+    ajenos = diag.get("modulos_de_otro_pais", [])
+    resultado.append((not ajenos, "ningún módulo de otro país" + (" (hay: %s)" % ", ".join(ajenos) if ajenos else "")))
+    contactos = diag.get("contactos_de_otro_pais", 0)
+    resultado.append((not contactos, "ningún contacto de otro país (hay %s)" % contactos))
     nombres = [c["nombre"] for c in diag["companias"]]
     extra = [n for n in nombres if n not in diag["companias_fyc"]]
     resultado.append((not extra, "solo existen las compañías de FYC" + (" (sobran: %s)" % ", ".join(extra) if extra else "")))
@@ -326,6 +370,13 @@ def evaluar(diag):
             (bool(c["cuenta_itf"]), "%s: cuenta de ITF asignada" % nombre),
         ])
     return resultado
+
+
+def diagnostico_completo(odoo):
+    diag = odoo.llamar("fyc.instalador", "diagnostico")
+    diag["modulos_de_otro_pais"] = modulos_de_otro_pais(odoo)
+    diag["contactos_de_otro_pais"] = contactos_de_otro_pais(odoo)
+    return diag
 
 
 def imprimir_evaluacion(diag):
@@ -353,12 +404,12 @@ def instalar(args):
         raise Fallo("Cancelado: no se cambió nada.")
     print("\n--- INSTALACIÓN ---")
     print(odoo.llamar("fyc.instalador", "ejecutar", dry_run=False))
-    return 0 if imprimir_evaluacion(odoo.llamar("fyc.instalador", "diagnostico")) else 1
+    return 0 if imprimir_evaluacion(diagnostico_completo(odoo)) else 1
 
 
 def verificar(args):
     odoo = Odoo(args.url, clave_de_api(), args.base)
-    return 0 if imprimir_evaluacion(odoo.llamar("fyc.instalador", "diagnostico")) else 1
+    return 0 if imprimir_evaluacion(diagnostico_completo(odoo)) else 1
 
 
 def main(argv=None):
