@@ -13,3 +13,4 @@ from . import test_payslip_adjust
 from . import test_bank_txt
 from . import test_concept_auto
 from . import test_manual_payment
+from . import test_pais

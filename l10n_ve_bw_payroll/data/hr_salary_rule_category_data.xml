@@ -6,5 +6,8 @@
     <record id="salary_rule_category_cesta" model="hr.salary.rule.category">
         <field name="name">Cesta Ticket</field>
         <field name="code">CESTA</field>
+        <!-- Sin país fijo tomaría el de la compañía activa al instalar; en una base recién creada
+             no es Venezuela y Odoo rechaza la regla («should belong to the same country»). -->
+        <field name="country_id" ref="base.ve"/>
     </record>
 </odoo>

@@ -9,6 +9,13 @@ el de Odoo: `19.0.MAJOR.MINOR.PATCH`, donde `19.0` es la serie de Odoo.
 > subió la versión; los cambios que no subieron la versión por separado se agrupan en la versión
 > que los publicó. Las entradas de 19.0.3.1.0 hacia atrás son las del módulo original.
 
+## [19.0.3.16.1] - 2026-12-14
+
+### Corregido
+
+- La nómina no se podía instalar en una base recién creada («Rule category and structure should belong to
+  the same country»): la categoría «Cesta Ticket» no fijaba su país y tomaba el de la compañía activa.
+
 ## [19.0.3.16.0] - 2026-12-07 (rama ambiente-2027)
 
 ### Agregado
