@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_wh_concept_islr_list" model="ir.ui.view">
+        <field name="name">account.wh.islr.concept.list</field>
+        <field name="model">account.wh.islr.concept</field>
+        <field name="arch" type="xml">
+            <list string="Concepto de Retención de ISLR">
+                <field name="name"/>
+                <field name="rate_codes"/>
+                <field name="withholdable"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wh_concept_islr_form" model="ir.ui.view">
+        <field name="name">account.wh.islr.concept.form</field>
+        <field name="model">account.wh.islr.concept</field>
+        <field name="arch" type="xml">
+            <form string="Concepto de Retención de ISLR">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="withholdable"/>
+                    </group>
+                    <notebook>
+                        <page string="Tasas" invisible="not withholdable">
+                            <field name="rate_ids" nolabel="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="base"/>
+                                    <field name="minimum"/>
+                                    <field name="wh_perc"/>
+                                    <field name="subtract"/>
+                                    <field name="nature"/>
+                                    <field name="residence"/>
+                                    <field name="rate2"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="name"/>
+                                    </group>
+                                    <group>
+                                        <group>
+                                            <field name="code"/>
+                                            <field name="nature"/>
+                                            <field name="residence"/>
+                                            <field name="rate2"/>
+                                        </group>
+                                        <group>
+                                            <field name="base"/>
+                                            <field name="minimum"/>
+                                            <field name="wh_perc"/>
+                                            <field name="subtract"/>
+                                        </group>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_wh_islr_concept">
+        <field name="name">Concepto de Retención de ISLR</field>
+        <field name="res_model">account.wh.islr.concept</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Con el "Concepto de Retención de ISLR" puede crear y administrar los conceptos de retención de ingresos, y las tasas asociadas a cada uno.</field>
+    </record>
+
+    <menuitem id="menu_finance_islr_settings" name="Concepto de Retención de ISLR" sequence="6" parent="l10n_ve_full.menu_finance_fiscal_settings" action="action_wh_islr_concept"/>
+</odoo>

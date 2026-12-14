@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 BWEALTHICS LLC -->
+<odoo>
+    <record id="payroll_run_view_list" model="ir.ui.view">
+        <field name="name">l10n.ve.payroll.run.list</field>
+        <field name="model">l10n.ve.payroll.run</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="payroll_type"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="payment_date"/>
+                <field name="payslip_count"/>
+                <field name="net_total" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'issued'"
+                       decoration-success="state == 'closed'"
+                       decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="payroll_run_view_form" model="ir.ui.view">
+        <field name="name">l10n.ve.payroll.run.form</field>
+        <field name="model">l10n.ve.payroll.run</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generate" type="object" string="Generar prenómina"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_recompute" type="object" string="Recalcular"
+                            class="btn-secondary"
+                            invisible="state != 'draft' or not payslip_count"/>
+                    <button name="action_print_prenomina" type="object" string="Imprimir prenómina"
+                            class="btn-secondary" invisible="not payslip_count"/>
+                    <button name="action_cancel" type="object" string="Cancelar"
+                            invisible="state != 'draft' or not id"
+                            confirm="Se eliminarán los recibos en borrador de esta prenómina. ¿Continuar?"/>
+                    <button name="action_issue" type="object" string="Emitir nómina"
+                            class="btn-primary" invisible="state != 'draft' or not payslip_count"
+                            groups="hr_payroll.group_hr_payroll_manager"
+                            confirm="Se validarán todos los recibos y se generarán sus asientos contables. ¿Continuar?"/>
+                    <button name="action_close" type="object" string="Cerrar nómina"
+                            class="btn-primary" invisible="state != 'issued'"
+                            groups="hr_payroll.group_hr_payroll_manager"
+                            confirm="Una vez cerrada, ningún recibo de esta nómina se podrá modificar. ¿Continuar?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,issued,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="payroll_type" readonly="state != 'draft' or payslip_count"/>
+                            <field name="fortnight"
+                                   invisible="payroll_type not in ('empleado', 'honorarios')"
+                                   required="payroll_type in ('empleado', 'honorarios')"
+                                   readonly="state != 'draft' or payslip_count"/>
+                            <field name="reference_date"
+                                   readonly="state != 'draft' or payslip_count"/>
+                        </group>
+                        <group>
+                            <field name="date_from" readonly="state != 'draft' or payslip_count"/>
+                            <field name="date_to" readonly="state != 'draft' or payslip_count"/>
+                            <field name="payment_date" readonly="state != 'draft'"/>
+                            <field name="payslip_count"/>
+                            <field name="net_total"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Recibos" name="payslips">
+                            <field name="payslip_ids" readonly="1">
+                                <list>
+                                    <field name="employee_id"/>
+                                    <field name="struct_id"/>
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                    <field name="l10n_ve_total_ves"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_payroll_run" model="ir.actions.act_window">
+        <field name="name">Corridas de nómina</field>
+        <field name="res_model">l10n.ve.payroll.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aún no hay nóminas</p>
+            <p>Use "Generar prenómina" para crear la del tipo y período que corresponda.</p>
+        </field>
+    </record>
+
+    <record id="action_payroll_run_new" model="ir.actions.act_window">
+        <field name="name">Generar prenómina</field>
+        <field name="res_model">l10n.ve.payroll.run</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

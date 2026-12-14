@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Botón "Tasa BCV" en cada línea de tasas de la moneda: trae la tasa oficial del BCV -->
+    <record id="view_currency_form_bcv" model="ir.ui.view">
+        <field name="name">res.currency.form.bcv.l10n.ve.full</field>
+        <field name="model">res.currency</field>
+        <field name="inherit_id" ref="base.view_currency_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='rate_ids']/list" position="inside">
+                <field name="bcv_can_fetch" column_invisible="1"/>
+                <button name="action_fetch_bcv_rate" type="object" string="Tasa BCV"
+                        icon="fa-refresh" title="Traer la tasa oficial del BCV"
+                        invisible="not bcv_can_fetch"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

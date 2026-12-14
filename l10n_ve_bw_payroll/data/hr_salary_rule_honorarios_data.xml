@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 BWEALTHICS LLC -->
+<odoo>
+    <!-- Honorarios Profesionales: la estructura solo trae el NETO. Lo que se paga (el honorario y
+         sus deducciones, p. ej. la retención de ISLR del 3 %) se define como CONCEPTOS en
+         Nómina > Conceptos adicionales, marcando "Honorarios"; cada concepto genera su regla en
+         esta estructura. Sin conceptos, el neto es 0. -->
+    <record id="rule_ve_hon_net" model="hr.salary.rule">
+        <field name="struct_id" ref="structure_ve_honorarios"/>
+        <field name="category_id" ref="hr_payroll.NET"/>
+        <field name="name">Neto a Pagar</field>
+        <field name="code">NET</field>
+        <field name="sequence">200</field>
+        <field name="condition_select">none</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = categories['ALW'] + categories['DED']</field>
+    </record>
+</odoo>

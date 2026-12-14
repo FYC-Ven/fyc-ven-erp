@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="wizard_employee_income_wh_islr_form">
+        <field name="name">employee.income.wh.form</field>
+        <field name="model">employee.income.wh</field>
+        <field name="arch" type="xml">
+            <form string="Importar Retenciones de ISLR a Empleados">
+                <group>
+                    <field name="obj_file" filename="Plantilla_retencion_empleados.csv"/>
+                </group>
+                <footer>
+                    <button name="process_employee_income_wh" string="Importar" type="object" class="oe_highlight"/>
+                    <button special="cancel" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

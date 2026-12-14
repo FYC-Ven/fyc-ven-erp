@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_wh_islr_filter_customer" model="ir.ui.view">
+        <field name="name">account.wh.islr.doc.search</field>
+        <field name="model">account.wh.islr.doc</field>
+        <field name="arch" type="xml">
+            <search string="Búsqueda de Retención de ISLR">
+                <filter name="draft" string="Borrador" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmado" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="done" string="Realizado" domain="[('state', '=', 'done')]"/>
+                <filter name="cancel" string="Cancelado" domain="[('state', '=', 'cancel')]"/>
+                <group>
+                    <filter string="Socio" name="partner" domain="[]" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Estado" name="state" domain="[]" context="{'group_by': 'state'}"/>
+                    <filter string="Fecha Contable" name="date_ret" domain="[]" context="{'group_by': 'date_ret'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_islr_tree_customers" model="ir.ui.view">
+        <field name="name">account.wh.islr.doc.list.customers</field>
+        <field name="model">account.wh.islr.doc</field>
+        <field name="arch" type="xml">
+            <list string="Retención de ISLR del Cliente" create="false">
+                <field name="partner_id"/>
+                <field name="date_ret"/>
+                <field name="name"/>
+                <field name="amount_total_ret"/>
+                <field name="currency_id"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-danger="state == 'cancel'" decoration-info="state == 'draft'" decoration-warning="state == 'confirmed'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_islr_form_customers" model="ir.ui.view">
+        <field name="name">account.wh.islr.doc.form.customers</field>
+        <field name="model">account.wh.islr.doc</field>
+        <field name="arch" type="xml">
+            <form string="Retención de ISLR del Cliente">
+                <header>
+                    <button name="action_confirm" string="Confirmar" invisible="state != 'draft'" type="object" class="oe_highlight"/>
+                    <button name="action_done" string="Realizar" invisible="state != 'confirmed'" type="object" confirm="Verifique los datos antes de realizar esta operación"/>
+                    <button name="action_cancel" string="Cancelar" invisible="state not in ('draft', 'confirmed', 'done')" type="object"/>
+                    <button name="action_cancel_draft" string="Cambiar a Borrador" invisible="state != 'cancel'" type="object"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="journal_id"/>
+                            <field name="type"/>
+                            <field name="partner_id" domain="[('islr_withholding_agent', '=', True), ('parent_id', '=', False)]"/>
+                            <field name="currency_id" readonly="1"/>
+                            <field name="date_ret" required="1"/>
+                            <field name="company_id" readonly="1" force_save="1" options="{'no_open': True, 'no_quick_create': True, 'no_create_edit': True}" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="account_id"/>
+                            <field name="name" required="1" placeholder="Por ejemplo, número de comprobante entregado por el cliente..."/>
+                            <field name="number" required="type in ('out_invoice', 'out_refund')" readonly="type not in ('out_invoice', 'out_refund')"/>
+                            <field name="date_uid" required="1"/>
+                            <field name="automatic_income_wh" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Facturas a Retener">
+                            <field name="invoice_ids" nolabel="1">
+                                <list string="Facturas" create="false" delete="false">
+                                    <field name="invoice_id"/>
+                                    <field name="iwdl_ids" widget="many2many_tags"/>
+                                    <field name="amount_islr_ret"/>
+                                    <field name="base_ret"/>
+                                    <field name="move_id"/>
+                                </list>
+                                <form string="Facturas">
+                                    <group>
+                                        <field name="invoice_id" domain="[('islr_wh_doc_id', '=', False), ('state', '=', 'posted'), '|', ('partner_id', '=', parent.partner_id), ('partner_id', 'child_of', parent.partner_id)]" options="{'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"/>
+                                    </group>
+                                    <group>
+                                        <field name="iwdl_ids" nolabel="1">
+                                            <list string="Conceptos" editable="top">
+                                                <field name="concept_id" readonly="1"/>
+                                                <field name="retencion_islr"/>
+                                                <field name="amount"/>
+                                            </list>
+                                        </field>
+                                    </group>
+                                    <group>
+                                        <field name="amount_islr_ret"/>
+                                        <field name="base_ret"/>
+                                        <field name="move_id"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Conceptos de Retención">
+                            <field name="concept_ids" nolabel="1"/>
+                        </page>
+                    </notebook>
+                    <group>
+                        <field name="amount_total_ret"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wh_islr_tree_suppliers" model="ir.ui.view">
+        <field name="name">account.wh.islr.doc.list.suppliers</field>
+        <field name="model">account.wh.islr.doc</field>
+        <field name="arch" type="xml">
+            <list string="Retención de ISLR al Proveedor" create="false">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date_ret"/>
+                <field name="amount_total_ret"/>
+                <field name="currency_id"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-danger="state == 'cancel'" decoration-info="state == 'draft'" decoration-warning="state == 'confirmed'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wh_islr_form_suppliers" model="ir.ui.view">
+        <field name="name">account.wh.islr.doc.form.suppliers</field>
+        <field name="model">account.wh.islr.doc</field>
+        <field name="arch" type="xml">
+            <form string="Retención de ISLR al Proveedor">
+                <header>
+                    <button name="action_confirm" string="Confirmar" invisible="state != 'draft'" type="object" class="oe_highlight"/>
+                    <button name="action_done" string="Realizar" invisible="state != 'confirmed'" type="object" confirm="Verifique los datos antes de realizar esta operación"/>
+                    <button name="action_cancel" string="Cancelar" invisible="state not in ('draft', 'confirmed', 'done')" type="object"/>
+                    <button name="action_cancel_draft" string="Cambiar a Borrador" invisible="state != 'cancel'" type="object"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="journal_id" options="{'no_open': True}"/>
+                            <field name="type"/>
+                            <field name="partner_id" domain="[('parent_id', '=', False)]"/>
+                            <field name="currency_id" readonly="1"/>
+                            <field name="date_ret" required="1"/>
+                            <field name="company_id" readonly="1" force_save="1" options="{'no_open': True, 'no_quick_create': True, 'no_create_edit': True}" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="account_id"/>
+                            <field name="number" required="type in ('out_invoice', 'out_refund')" readonly="type not in ('out_invoice', 'out_refund')"/>
+                            <field name="date_uid" required="1"/>
+                            <field name="desc"/>
+                            <field name="automatic_income_wh" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Facturas a Retener">
+                            <field name="invoice_ids" nolabel="1">
+                                <list string="Facturas" create="false" delete="false">
+                                    <field name="invoice_id"/>
+                                    <field name="amount_islr_ret"/>
+                                    <field name="base_ret"/>
+                                    <field name="move_id"/>
+                                </list>
+                                <form string="Facturas">
+                                    <group>
+                                        <field name="invoice_id" domain="[('islr_wh_doc_id', '=', False), ('state', '=', 'posted'), '|', ('partner_id', '=', parent.partner_id), ('partner_id', 'child_of', parent.partner_id)]" options="{'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"/>
+                                    </group>
+                                    <group>
+                                        <field name="islr_xml_id" nolabel="1">
+                                            <list string="Detalle del Concepto de Retención">
+                                                <field name="concept_code"/>
+                                                <field name="rate_id"/>
+                                                <field name="wh"/>
+                                                <field name="porcent_rete"/>
+                                                <field name="base"/>
+                                                <field name="raw_base_ut"/>
+                                                <field name="raw_tax_ut"/>
+                                            </list>
+                                        </field>
+                                    </group>
+                                    <group>
+                                        <field name="amount_islr_ret"/>
+                                        <field name="base_ret"/>
+                                        <field name="move_id"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Conceptos de Retención">
+                            <field name="concept_ids">
+                                <list string="Conceptos de Retención">
+                                    <field name="invoice_id"/>
+                                    <field name="concept_id"/>
+                                    <field name="base_amount"/>
+                                    <field name="retencion_islr"/>
+                                    <field name="subtract"/>
+                                    <field name="amount"/>
+                                    <field name="raw_base_ut"/>
+                                    <field name="raw_tax_ut"/>
+                                </list>
+                                <form string="Concepto de Retención">
+                                    <group>
+                                        <field name="invoice_id"/>
+                                        <field name="concept_id"/>
+                                    </group>
+                                    <group>
+                                        <field name="xml_ids" nolabel="1">
+                                            <list string="Detalle del Concepto de Retención">
+                                                <field name="concept_code"/>
+                                                <field name="rate_id"/>
+                                                <field name="wh"/>
+                                                <field name="porcent_rete"/>
+                                                <field name="base"/>
+                                                <field name="raw_base_ut"/>
+                                                <field name="raw_tax_ut"/>
+                                            </list>
+                                        </field>
+                                    </group>
+                                    <group>
+                                        <field name="base_amount"/>
+                                        <field name="amount"/>
+                                        <field name="subtract"/>
+                                        <field name="retencion_islr"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group>
+                        <field name="amount_total_ret"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_wh_islr_customer">
+        <field name="name">Retención de ISLR del Cliente</field>
+        <field name="res_model">account.wh.islr.doc</field>
+        <field name="binding_view_types">form</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('type', '=', 'out_invoice')]</field>
+        <field name="context">{'default_type': 'out_invoice'}</field>
+        <field name="search_view_id" ref="view_wh_islr_filter_customer"/>
+        <field name="help">Con la Retención de ISLR de clientes puede crear y administrar la retención de documentos emitidos a sus clientes.</field>
+    </record>
+    <record model="ir.actions.act_window.view" id="action_wh_islr_customer_tree">
+        <field name="sequence" eval="10"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_islr_tree_customers"/>
+        <field name="act_window_id" ref="action_wh_islr_customer"/>
+    </record>
+    <record model="ir.actions.act_window.view" id="action_wh_islr_customer_form">
+        <field name="sequence" eval="20"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_islr_form_customers"/>
+        <field name="act_window_id" ref="action_wh_islr_customer"/>
+    </record>
+    <menuitem id="menu_action_wh_islr_customer" name="Retención de ISLR del Cliente" parent="account.menu_finance_receivables" action="action_wh_islr_customer"/>
+
+    <record model="ir.actions.act_window" id="action_wh_islr_supplier">
+        <field name="name">Retención de ISLR al Proveedor</field>
+        <field name="res_model">account.wh.islr.doc</field>
+        <field name="binding_view_types">form</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('type', '=', 'in_invoice')]</field>
+        <field name="context">{'default_type': 'in_invoice'}</field>
+        <field name="help">Con la retención de ISLR de proveedores puede gestionar la retención de documentos recibidos de sus proveedores.</field>
+    </record>
+    <record model="ir.actions.act_window.view" id="action_wh_islr_tree">
+        <field name="sequence" eval="10"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_wh_islr_tree_suppliers"/>
+        <field name="act_window_id" ref="action_wh_islr_supplier"/>
+    </record>
+    <record model="ir.actions.act_window.view" id="act_wh_islr_form">
+        <field name="sequence" eval="20"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wh_islr_form_suppliers"/>
+        <field name="act_window_id" ref="action_wh_islr_supplier"/>
+    </record>
+
+    <record model="ir.rule" id="islr_company_rule">
+        <field name="name">Retención ISLR Doc: multi-company</field>
+        <field name="model_id" ref="model_account_wh_islr_doc"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <menuitem id="menu_action_wh_islr_supplier" name="Retención de ISLR al Proveedor" parent="account.menu_finance_payables" action="action_wh_islr_supplier"/>
+</odoo>

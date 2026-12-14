@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Factura de cliente sobre el formato preimpreso, papel carta. Las medidas salen de las facturas de
+         muestra y se ajustan con el desplazamiento de la compañía (Ajustes → Contabilidad → Factura
+         preimpresa). Ver report/invoice_preprinted.py y report/invoice_preprinted_layout.py. -->
+    <record id="paperformat_ve_invoice_letter" model="report.paperformat">
+        <field name="name">Factura preimpresa (carta, sin márgenes)</field>
+        <field name="default" eval="False"/>
+        <field name="format">Letter</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True"/>
+    </record>
+
+    <record id="action_report_invoice_preprinted" model="ir.actions.report">
+        <field name="name">Factura preimpresa (carta)</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_ve_full.report_invoice_preprinted</field>
+        <field name="report_file">l10n_ve_full.report_invoice_preprinted</field>
+        <field name="print_report_name">'Factura-%s' % (object.name or 'borrador').replace('/', '-')</field>
+        <field name="paperformat_id" ref="paperformat_ve_invoice_letter"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('account.group_account_invoice')), (4, ref('account.group_account_readonly'))]"/>
+    </record>
+
+    <template id="report_invoice_preprinted">
+        <t t-call="web.html_container">
+            <style>
+            body, body.container, body.container-fluid { margin: 0 !important; padding: 0 !important; max-width: none !important; width: auto !important; }
+            #wrapwrap, main { margin: 0 !important; padding: 0 !important; }
+            .ve_sheet { position: relative; width: 215.9mm; height: 278mm; overflow: hidden; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #000; }
+            .ve_inner { position: absolute; width: 215.9mm; height: 278mm; }
+            .ve_inner .t { position: absolute; white-space: nowrap; line-height: 4.2mm; height: 4.2mm; }
+            .ve_inner .b { font-weight: bold; }
+            .ve_underline { border-bottom: 0.3mm solid #000; }
+            .ve_legend { font-size: 8pt; line-height: 3.8mm; height: auto !important; }
+</style>
+        <t t-foreach="docs" t-as="o">
+            <t t-set="f" t-value="forms[o.id]"/>
+            <div class="ve_sheet" t-attf-style="page-break-before: #{'auto' if o_first else 'always'};">
+                <div class="ve_inner" t-attf-style="left:#{f['offset_x']}mm; top:#{f['offset_y']}mm;">
+                    <div class="t b" style="left:13.4mm;top:44.8mm;">Cliente</div>
+                    <div class="t b" style="left:13.4mm;top:52.6mm;">Rif</div>
+                    <div class="t b" style="left:13.4mm;top:57.0mm;">Dirección</div>
+                    <div class="t b" style="left:13.4mm;top:67.9mm;">Atención:</div>
+                    <div class="t b" style="left:13.4mm;top:72.5mm;">Teléfono</div>
+                    <div class="t b" style="left:123.1mm;top:47.8mm;">Factura</div>
+                    <div class="t b" style="left:151.7mm;top:47.8mm;">Nro.</div>
+                    <div class="t b" style="left:123.1mm;top:56.8mm;">Fecha</div>
+                    <div class="t b" style="left:123.1mm;top:62.1mm;">Condiciones de pago</div>
+                    <div class="t b" style="left:125.4mm;top:70.9mm;">Forma de Pago</div>
+                    <div class="t b" style="left:16.6mm;top:86.3mm;">Cantidad</div>
+                    <div class="t b ve_underline" style="left:37.6mm;top:86.3mm;width:70.9mm;text-align:left;">Descripción del Producto</div>
+                    <div class="t b ve_underline" style="left:141.5mm;top:85.6mm;width:19.0mm;text-align:center;">Precio Unit.</div>
+                    <div class="t b ve_underline" style="left:169.25mm;top:85.6mm;width:23.1mm;text-align:center;">Subtotal</div>
+                    <div class="t" style="left:40.4mm;top:44.8mm;width:80mm;text-align:left;"><t t-out="f['customer']"/></div>
+                    <div class="t" style="left:40.4mm;top:51.9mm;width:80mm;text-align:left;"><t t-out="f['rif']"/></div>
+                    <div class="t" style="left:40.4mm;top:68.6mm;width:80mm;text-align:left;"><t t-out="f['attention']"/></div>
+                    <div class="t" style="left:40.4mm;top:72.5mm;width:80mm;text-align:left;"><t t-out="f['phone']"/></div>
+                    <div class="t b" style="left:153.0mm;top:47.3mm;width:40mm;text-align:right;"><t t-out="f['number']"/></div>
+                    <div class="t b" style="left:159.0mm;top:56.6mm;width:40mm;text-align:right;"><t t-out="f['date']"/></div>
+                    <div class="t b" style="left:159.0mm;top:61.9mm;width:40mm;text-align:right;"><t t-out="f['payment_term']"/></div>
+                    <t t-foreach="f['address_lines']" t-as="a">
+                        <div class="t" t-attf-style="left:40.4mm;top:#{a['top']}mm;"><t t-out="a['text']"/></div>
+                    </t>
+                    <t t-foreach="f['items']" t-as="i">
+                        <div class="t" t-attf-style="left:10.0mm;top:#{i['top']}mm;width:16.6mm;text-align:right;"><t t-out="i['qty']"/></div>
+                        <div class="t" t-attf-style="left:#{35.8 + (2 if i['indent'] else 0)}mm;top:#{i['top']}mm;width:100.0mm;"><t t-out="i['text']"/></div>
+                        <div class="t" t-attf-style="left:130.0mm;top:#{i['top']}mm;width:29.3mm;text-align:right;"><t t-out="i['price']"/></div>
+                        <div class="t" t-attf-style="left:165.0mm;top:#{i['top']}mm;width:27.8mm;text-align:right;"><t t-out="i['subtotal']"/></div>
+                    </t>
+                    <t t-set="tt" t-value="f['totals']"/>
+                    <div class="t b" t-attf-style="left:142.5mm;top:#{tt['subtotal_top']}mm;">SUBTOTAL</div>
+                    <div class="t b" t-attf-style="left:161.1mm;top:#{tt['subtotal_top']}mm;width:32mm;text-align:right;"><t t-out="f['subtotal']"/></div>
+                    <t t-foreach="tt['iva_rows']" t-as="r">
+                        <div class="t b" t-attf-style="left:142.5mm;top:#{r['top']}mm;">I.V.A. (%)</div>
+                        <div class="t b" t-attf-style="left:163mm;top:#{r['top']}mm;"><t t-out="r['rate']"/></div>
+                        <div class="t b" t-attf-style="left:161.1mm;top:#{r['top']}mm;width:32mm;text-align:right;"><t t-out="r['amount']"/></div>
+                    </t>
+                    <div class="t b" t-attf-style="left:142.5mm;top:#{tt['total_top']}mm;"><t t-out="f['total_label']"/></div>
+                    <div class="t b" t-attf-style="left:161.1mm;top:#{tt['total_top']}mm;width:32mm;text-align:right;"><t t-out="f['total']"/></div>
+                    <div class="t b ve_legend" t-attf-style="left:125mm;top:#{tt['legend_top']}mm;width:68mm;text-align:center;">ESTA FACTURA VA SIN ENMENDADURAS NI<br/>TACHADURAS.</div>
+                    <t t-if="not f['is_bs']">
+                        <t t-set="fo" t-value="f['foreign']"/>
+                        <div class="t b" style="left:9.2mm;top:210.8mm;" t-if="fo['bank_note']"><t t-out="fo['bank_note']"/></div>
+                        <div class="t b" style="left:9.2mm;top:215.9mm;"><t t-out="fo['rate_label']"/></div>
+                        <div class="t b" style="left:9.2mm;top:223.0mm;">Equivalencias</div>
+                        <div class="t b" style="left:9.2mm;top:228.3mm;"><t t-out="'BASE IMPONIBLE (Bs): ' + fo['base']"/></div>
+                        <div class="t b" style="left:9.2mm;top:233.4mm;"><t t-out="'MONTO EXENTO (Bs): ' + fo['exempt']"/></div>
+                        <div class="t b" style="left:9.2mm;top:238.3mm;"><t t-out="'MONTO NO SUJETO (Bs): ' + fo['not_subject']"/></div>
+                        <div class="t b" style="left:9.2mm;top:243.4mm;"><t t-out="'IVA (Bs): ' + fo['iva']"/></div>
+                        <div class="t b" style="left:9.2mm;top:248.9mm;"><t t-out="'TOTAL (Bs): ' + fo['total']"/></div>
+                    </t>
+                </div>
+            </div>
+        </t>
+        </t>
+    </template>
+</odoo>

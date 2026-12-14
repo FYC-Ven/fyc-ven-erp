@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_finance_fiscal_settings" name="Configuración Fiscal de Venezuela" parent="account.menu_finance_configuration" sequence="21"/>
+
+    <record id="view_account_ut_filter" model="ir.ui.view">
+        <field name="name">account.ut.search</field>
+        <field name="model">account.ut</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Unidad Tributaria">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="amount"/>
+            </search>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_account_ut_form">
+        <field name="name">account.ut.form</field>
+        <field name="model">account.ut</field>
+        <field name="arch" type="xml">
+            <form string="Unidad Tributaria" create="0">
+                <group col="6">
+                    <field name="name" colspan="4" readonly="id"/>
+                    <separator/>
+                    <field name="date" readonly="id"/>
+                    <field name="amount" readonly="id"/>
+                </group>
+                <div class="text-muted" invisible="not id">
+                    Este registro ya quedó guardado como valor histórico y no se puede modificar.
+                    Para actualizar la Unidad Tributaria, usa el menú "Actualizar Unidad Tributaria".
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_account_ut_list">
+        <field name="name">account.ut.list</field>
+        <field name="model">account.ut</field>
+        <field name="arch" type="xml">
+            <list editable="top" create="0">
+                <field name="name" readonly="id"/>
+                <field name="date" readonly="id"/>
+                <field name="amount" readonly="id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="act_account_ut_2" model="ir.actions.act_window">
+        <field name="name">Unidad tributaria</field>
+        <field name="res_model">account.ut</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_account_ut_filter"/>
+        <field name="help">
+            Unidad tributaria de acuerdo al SENIAT
+        </field>
+    </record>
+
+    <menuitem parent="menu_finance_fiscal_settings" id="menu_action_account_ut" action="act_account_ut_2"/>
+</odoo>

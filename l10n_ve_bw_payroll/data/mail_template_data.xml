@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 BWEALTHICS LLC -->
+<odoo>
+    <record id="mail_template_payslip_ve" model="mail.template">
+        <field name="name">Recibo de pago (Nómina VE)</field>
+        <field name="model_id" ref="hr_payroll.model_hr_payslip"/>
+        <field name="subject">Recibo de pago — {{ object.l10n_ve_run_id.name or object.name }}</field>
+        <field name="email_to">{{ object.employee_id.work_email or object.employee_id.private_email }}</field>
+        <field name="report_template_ids" eval="[(4, ref('l10n_ve_bw_payroll.action_report_payslip_ve'))]"/>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;">
+    <p>Estimado(a) <t t-out="object.employee_id.name or ''">Trabajador</t>:</p>
+    <p>
+        Adjunto encontrará su recibo de pago correspondiente al período del
+        <t t-out="object.date_from or ''">01/01</t> al <t t-out="object.date_to or ''">15/01</t>.
+    </p>
+    <p>Cualquier consulta, comuníquese con Recursos Humanos.</p>
+    <p>Saludos cordiales,<br/><t t-out="object.company_id.name or ''">Empresa</t></p>
+</div>
+        </field>
+    </record>
+</odoo>

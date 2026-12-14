@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 BWEALTHICS LLC -->
+<odoo>
+    <record id="rule_prestaciones_line_company" model="ir.rule">
+        <field name="name">Prestaciones: multicompañía</field>
+        <field name="model_id" ref="model_l10n_ve_prestaciones_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_payroll_provision_company" model="ir.rule">
+        <field name="name">Provisiones: multicompañía</field>
+        <field name="model_id" ref="model_l10n_ve_payroll_provision"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_payroll_provision_line_company" model="ir.rule">
+        <field name="name">Líneas de provisión: multicompañía</field>
+        <field name="model_id" ref="model_l10n_ve_payroll_provision_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_payroll_run_company" model="ir.rule">
+        <field name="name">Nómina VE: multicompañía</field>
+        <field name="model_id" ref="model_l10n_ve_payroll_run"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_payslip_adjust_company" model="ir.rule">
+        <field name="name">Ajustes de recibo: multicompañía</field>
+        <field name="model_id" ref="model_l10n_ve_payslip_adjust"/>
+        <field name="domain_force">[('payslip_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_payroll_bank_company" model="ir.rule">
+        <field name="name">Bancos de pago: multicompañía</field>
+        <field name="model_id" ref="model_l10n_ve_payroll_bank"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_manual_payment_company" model="ir.rule">
+        <field name="name">Carga manual de pagos: multicompañía</field>
+        <field name="model_id" ref="model_l10n_ve_manual_payment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_manual_payment_line_company" model="ir.rule">
+        <field name="name">Pagos de carga manual: multicompañía</field>
+        <field name="model_id" ref="model_l10n_ve_manual_payment_line"/>
+        <field name="domain_force">[('payment_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

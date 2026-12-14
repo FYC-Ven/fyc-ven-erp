@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_record_retention_iva" model="ir.ui.view">
+        <field name="name">account.wh.iva.record.retention.form.customer</field>
+        <field name="model">account.wh.iva.record.retention</field>
+        <field name="arch" type="xml">
+            <form string="Registro de Retención de IVA Cliente">
+                <group>
+                    <field name="partner_id" string="Cliente" options="{'no_create': True, 'no_open': True}"/>
+                </group>
+                <group>
+                    <field name="invoice_ids" string="Facturas" domain="[('partner_id', '=', partner_id), ('move_type', 'in', ('out_refund', 'out_invoice')), ('wh_iva', '=', False)]" widget="many2many_tags" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="control_number" string="Número de Comprobante" required="1"/>
+                </group>
+                <footer>
+                    <button name="generate_retention_iva" string="Generar Retención" type="object" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_record_retention_iva" model="ir.actions.act_window">
+        <field name="name">Registro de Retenciones de Cliente</field>
+        <field name="res_model">account.wh.iva.record.retention</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_record_retention_iva"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_action_record_iva_retention" name="Registrar Retención de IVA" parent="account.menu_finance_receivables" action="action_record_retention_iva"/>
+</odoo>

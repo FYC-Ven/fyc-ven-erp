@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_wh_iva_list" model="ir.ui.view">
+        <field name="name">account.wh.iva.list</field>
+        <field name="model">account.wh.iva</field>
+        <field name="arch" type="xml">
+            <list string="Retención de IVA" create="false" delete="false">
+                <field name="name"/>
+                <field name="type" string="Tipo"/>
+                <field name="number" readonly="1" force_save="1"/>
+                <field name="partner_id"/>
+                <field name="amount_base_ret" readonly="1" force_save="1"/>
+                <field name="total_tax_ret" readonly="1" force_save="1"/>
+                <field name="date_ret"/>
+                <field name="currency_id"/>
+                <field name="period_id"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-danger="state == 'cancel'" decoration-info="state == 'draft'" decoration-warning="state == 'confirmed'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wh_iva_form_customer" model="ir.ui.view">
+        <field name="name">account.wh.iva.form.customer</field>
+        <field name="model">account.wh.iva</field>
+        <field name="arch" type="xml">
+            <form string="Retención de IVA clientes" create="false">
+                <header>
+                    <button name="confirm_check" invisible="state != 'draft'" type="object" string="Confirmar"/>
+                    <button name="action_cancel" invisible="state not in ('confirmed', 'draft', 'done')" type="object" string="Cancelar"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id" domain="[('wh_iva_agent', '=', True), ('customer_rank', '>', 0), ('parent_id', '=', False)]" readonly="1" force_save="1"/>
+                            <field name="journal_id" force_save="1" options="{'no_open': True, 'no_quick_create': True, 'no_create_edit': True}"/>
+                            <field name="type" readonly="state in ('done', 'cancel')" options="{'no_open': True}"/>
+                            <field name="third_party_id" invisible="1" domain="[('is_company', '=', False), ('id', '!=', partner_id)]" readonly="state in ('done', 'cancel')"/>
+                            <field name="currency_id" readonly="1" force_save="1" options="{'no_open': True}"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1" force_save="1" options="{'no_open': True, 'no_quick_create': True, 'no_create_edit': True}"/>
+                        </group>
+                        <group>
+                            <field name="date_ret" readonly="state in ('done', 'cancel')"/>
+                            <field name="account_id" readonly="1" force_save="1" options="{'no_open': True, 'no_quick_create': True, 'no_create_edit': True}"/>
+                            <field name="name" readonly="state in ('done', 'cancel')"/>
+                            <field name="period_id" readonly="state in ('done', 'cancel')"/>
+                            <field name="number" required="type in ('out_invoice', 'out_refund', 'out_debit')" readonly="state in ('done', 'cancel')" force_save="1"/>
+                            <field name="date" readonly="type == 'out_invoice'" required="type in ('in_invoice', 'in_refund')"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Retenciones">
+                            <field name="wh_lines" nolabel="1" readonly="state in ('done', 'cancel')"/>
+                            <group>
+                                <group>
+                                    <field name="amount_base_ret" readonly="1" force_save="1"/>
+                                    <field name="total_tax_ret" readonly="1" force_save="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_account_wh_iva_customer">
+        <field name="name">Retención IVA Clientes</field>
+        <field name="res_model">account.wh.iva</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('type', 'in', ('out_invoice', 'out_refund', 'out_debit'))]</field>
+        <field name="context">{'default_type': 'out_invoice'}</field>
+        <field name="help">Con la retención de IVA de clientes puede crear y administrar la retención de documentos emitidos a sus clientes.</field>
+    </record>
+    <record model="ir.actions.act_window.view" id="act_wv_account_wh_iva_customer_list">
+        <field name="sequence" eval="10"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_wh_iva_list"/>
+        <field name="act_window_id" ref="action_account_wh_iva_customer"/>
+    </record>
+    <record model="ir.actions.act_window.view" id="act_wv_account_wh_iva_customer_form">
+        <field name="sequence" eval="20"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wh_iva_form_customer"/>
+        <field name="act_window_id" ref="action_account_wh_iva_customer"/>
+    </record>
+    <menuitem id="menu_action_account_wh_iva_customer" name="Retención de IVA del Cliente" parent="account.menu_finance_receivables" action="action_account_wh_iva_customer"/>
+
+    <record id="view_wh_iva_form" model="ir.ui.view">
+        <field name="name">account.wh.iva.form</field>
+        <field name="model">account.wh.iva</field>
+        <field name="arch" type="xml">
+            <form string="Retención de IVA Proveedores" create="false">
+                <header>
+                    <button name="confirm_check" type="object" invisible="state != 'draft'" string="Confirmar"/>
+                    <button name="action_cancel" type="object" invisible="state not in ('draft', 'done')" string="Cancelar"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id" domain="[('wh_iva_agent', '=', True), ('supplier_rank', '>', 0), ('parent_id', '=', False)]" string="Empresa" readonly="1" force_save="1" options="{'no_open': True}"/>
+                            <field name="journal_id" string="Diario" required="1" force_save="1" options="{'no_open': True, 'no_quick_create': True, 'no_create_edit': True}"/>
+                            <field name="type" string="Tipo"/>
+                            <field name="third_party_id" invisible="1" readonly="state in ('done', 'cancel')"/>
+                            <field name="currency_id" readonly="1" force_save="1" options="{'no_open': True}"/>
+                            <field name="date_ret" required="1" readonly="state in ('done', 'cancel')"/>
+                            <field name="account_id" readonly="1" force_save="1" options="{'no_open': True, 'no_quick_create': True, 'no_create_edit': True}"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1" force_save="1" options="{'no_open': True, 'no_quick_create': True, 'no_create_edit': True}"/>
+                        </group>
+                        <group>
+                            <field name="name" readonly="state in ('done', 'cancel')"/>
+                            <field name="period_id" readonly="state in ('done', 'cancel')"/>
+                            <field name="fortnight" readonly="state in ('done', 'cancel')"/>
+                            <field name="number" required="type in ('out_invoice', 'out_refund', 'out_debit')" readonly="type not in ('out_invoice', 'out_refund', 'out_debit') or state in ('done', 'cancel')" force_save="1"/>
+                            <field name="date" readonly="state in ('done', 'cancel')"/>
+                            <field name="consolidate_vat_wh" invisible="1" readonly="state in ('done', 'cancel')"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Retenciones">
+                            <field name="wh_lines" nolabel="1" readonly="state in ('done', 'cancel')"/>
+                            <group>
+                                <group>
+                                    <field name="amount_base_ret" readonly="1" force_save="1"/>
+                                    <field name="total_tax_ret" readonly="1" force_save="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_account_wh_iva_supplier">
+        <field name="name">Retención de IVA Proveedores</field>
+        <field name="res_model">account.wh.iva</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('type', 'in', ('in_invoice', 'in_refund', 'in_debit'))]</field>
+        <field name="context">{'default_type': 'in_invoice'}</field>
+        <field name="help">Con la retención de IVA de proveedores puede crear y administrar la retención de documentos recibidos de sus proveedores.</field>
+    </record>
+    <record model="ir.actions.act_window.view" id="act_wv_account_wh_iva_supplier_list">
+        <field name="sequence" eval="10"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_wh_iva_list"/>
+        <field name="act_window_id" ref="action_account_wh_iva_supplier"/>
+    </record>
+    <record model="ir.actions.act_window.view" id="act_wv_account_wh_iva_supplier_form">
+        <field name="sequence" eval="20"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wh_iva_form"/>
+        <field name="act_window_id" ref="action_account_wh_iva_supplier"/>
+    </record>
+    <menuitem id="menu_action_account_wh_iva_supplier" name="Retención de IVA al Proveedor" parent="account.menu_finance_payables" action="action_account_wh_iva_supplier"/>
+
+    <record model="ir.rule" id="iva_company_rule">
+        <field name="name">Retención IVA Doc: multi-company</field>
+        <field name="model_id" ref="model_account_wh_iva"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="view_wh_iva_line_list" model="ir.ui.view">
+        <field name="name">account.wh.iva.line.list</field>
+        <field name="model">account.wh.iva.line</field>
+        <field name="arch" type="xml">
+            <list string="Líneas de retención" create="false" delete="false">
+                <field name="name"/>
+                <field name="invoice_id" options="{'no_quick_create': True, 'no_create_edit': True}"/>
+                <field name="type" column_invisible="True"/>
+                <field name="supplier_invoice_number" invisible="not supplier_invoice_number or type in ('out_invoice', 'out_refund', 'out_debit')"/>
+                <field name="nro_ctrl"/>
+                <field name="amount_tax_ret" sum="Wh total" readonly="1" force_save="1"/>
+                <field name="wh_iva_rate"/>
+                <field name="tax_line" column_invisible="True"/>
+                <field name="move_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wh_iva_line_form" model="ir.ui.view">
+        <field name="name">account.wh.iva.line.form</field>
+        <field name="model">account.wh.iva.line</field>
+        <field name="arch" type="xml">
+            <form string="Líneas de retención">
+                <notebook>
+                    <page string="Factura retenida">
+                        <group>
+                            <field name="invoice_id" options="{'no_quick_create': True, 'no_create_edit': True}"/>
+                            <field name="type"/>
+                            <field name="supplier_invoice_number" invisible="not supplier_invoice_number or type in ('out_invoice', 'out_refund', 'out_debit')"/>
+                            <field name="nro_ctrl"/>
+                            <field name="name"/>
+                            <field name="move_id"/>
+                        </group>
+                        <group>
+                            <field name="tax_line" nolabel="1">
+                                <list string="Impuestos" editable="top" create="false" delete="false">
+                                    <field name="name"/>
+                                    <field name="base"/>
+                                    <field name="amount"/>
+                                    <field name="amount_ret"/>
+                                </list>
+                                <form string="Impuestos">
+                                    <field name="name"/>
+                                    <field name="tax_id"/>
+                                    <field name="base"/>
+                                    <field name="amount"/>
+                                    <field name="amount_ret"/>
+                                    <field name="company_id"/>
+                                </form>
+                            </field>
+                        </group>
+                        <separator/>
+                        <field name="wh_iva_rate" invisible="1"/>
+                        <group>
+                            <field name="amount_tax_ret" readonly="1" force_save="1"/>
+                            <field name="base_ret" readonly="1" force_save="1"/>
+                        </group>
+                        <group>
+                            <field name="state" invisible="1"/>
+                            <field name="check_false" invisible="1"/>
+                            <separator string="Si no hay impuestos cargados, haga clic en Cargar Impuestos" invisible="check_false"/>
+                            <button name="load_taxes" string="Cargar Impuestos" type="object" invisible="check_false"
+                                    help="Vuelve a calcular los impuestos a retener de esta línea a partir de la factura."/>
+                        </group>
+                    </page>
+                </notebook>
+            </form>
+        </field>
+    </record>
+</odoo>

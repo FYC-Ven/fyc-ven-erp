@@ -1,0 +1,26 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_l10n_ve_prestaciones_line_user,l10n.ve.prestaciones.line user,model_l10n_ve_prestaciones_line,hr_payroll.group_hr_payroll_user,1,0,0,0
+access_l10n_ve_prestaciones_line_manager,l10n.ve.prestaciones.line manager,model_l10n_ve_prestaciones_line,hr_payroll.group_hr_payroll_manager,1,1,1,1
+access_l10n_ve_payroll_provision_user,l10n.ve.payroll.provision user,model_l10n_ve_payroll_provision,hr_payroll.group_hr_payroll_user,1,0,0,0
+access_l10n_ve_payroll_provision_manager,l10n.ve.payroll.provision manager,model_l10n_ve_payroll_provision,hr_payroll.group_hr_payroll_manager,1,1,1,1
+access_l10n_ve_payroll_provision_line_user,l10n.ve.payroll.provision.line user,model_l10n_ve_payroll_provision_line,hr_payroll.group_hr_payroll_user,1,0,0,0
+access_l10n_ve_payroll_provision_line_manager,l10n.ve.payroll.provision.line manager,model_l10n_ve_payroll_provision_line,hr_payroll.group_hr_payroll_manager,1,1,1,1
+access_l10n_ve_liquidacion_wizard,l10n.ve.liquidacion.wizard,model_l10n_ve_liquidacion_wizard,hr_payroll.group_hr_payroll_manager,1,1,1,1
+access_l10n_ve_declaraciones_wizard,l10n.ve.declaraciones.wizard,model_l10n_ve_declaraciones_wizard,hr_payroll.group_hr_payroll_user,1,1,1,1
+access_l10n_ve_arc_wizard,l10n.ve.arc.wizard,model_l10n_ve_arc_wizard,hr_payroll.group_hr_payroll_user,1,1,1,1
+access_l10n_ve_payroll_run_user,l10n.ve.payroll.run user,model_l10n_ve_payroll_run,hr_payroll.group_hr_payroll_user,1,1,1,0
+access_l10n_ve_payroll_run_manager,l10n.ve.payroll.run manager,model_l10n_ve_payroll_run,hr_payroll.group_hr_payroll_manager,1,1,1,1
+access_l10n_ve_payroll_concept_user,l10n.ve.payroll.concept user,model_l10n_ve_payroll_concept,hr_payroll.group_hr_payroll_user,1,0,0,0
+access_l10n_ve_payroll_concept_manager,l10n.ve.payroll.concept manager,model_l10n_ve_payroll_concept,hr_payroll.group_hr_payroll_manager,1,1,1,1
+access_l10n_ve_payslip_adjust_user,l10n.ve.payslip.adjust user,model_l10n_ve_payslip_adjust,hr_payroll.group_hr_payroll_user,1,1,1,1
+access_l10n_ve_adjust_wizard_user,l10n.ve.adjust.wizard user,model_l10n_ve_adjust_wizard,hr_payroll.group_hr_payroll_user,1,1,1,1
+access_l10n_ve_payroll_bank_user,l10n.ve.payroll.bank user,model_l10n_ve_payroll_bank,hr_payroll.group_hr_payroll_user,1,0,0,0
+access_l10n_ve_payroll_bank_manager,l10n.ve.payroll.bank manager,model_l10n_ve_payroll_bank,hr_payroll.group_hr_payroll_manager,1,1,1,1
+access_res_partner_bank_payroll,res.partner.bank payroll,base.model_res_partner_bank,hr_payroll.group_hr_payroll_user,1,1,1,0
+access_res_bank_payroll,res.bank payroll,base.model_res_bank,hr_payroll.group_hr_payroll_manager,1,1,1,0
+access_l10n_ve_payroll_concept_rate_user,l10n.ve.payroll.concept.rate user,model_l10n_ve_payroll_concept_rate,hr_payroll.group_hr_payroll_user,1,0,0,0
+access_l10n_ve_payroll_concept_rate_manager,l10n.ve.payroll.concept.rate manager,model_l10n_ve_payroll_concept_rate,hr_payroll.group_hr_payroll_manager,1,1,1,1
+access_l10n_ve_manual_payment_user,l10n.ve.manual.payment user,model_l10n_ve_manual_payment,hr_payroll.group_hr_payroll_user,1,1,1,1
+access_l10n_ve_manual_payment_line_user,l10n.ve.manual.payment.line user,model_l10n_ve_manual_payment_line,hr_payroll.group_hr_payroll_user,1,1,1,1
+access_l10n_ve_control_number_wizard_user,l10n.ve.control.number.wizard user,model_l10n_ve_control_number_wizard,hr_payroll.group_hr_payroll_user,1,1,1,1
+access_l10n_ve_control_number_wizard_line_user,l10n.ve.control.number.wizard.line user,model_l10n_ve_control_number_wizard_line,hr_payroll.group_hr_payroll_user,1,1,1,1

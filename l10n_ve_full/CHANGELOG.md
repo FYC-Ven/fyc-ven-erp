@@ -1,0 +1,42 @@
+# Cambios de l10n_ve_full
+
+Empieza en la 19.0.2.2.2. Lo anterior está en el historial de git (`git log -- l10n_ve_full`).
+
+## 19.0.2.4.0 (2026-12-07, rama ambiente-2027)
+- En compañías con el plan de cuentas FYC (`l10n_ve_fyc_chart`), las cuentas de IVA, retenciones de IVA e ISLR,
+  ITF e IGTF salen de ese plan (no se crean cuentas). La retención de ISLR de ventas usa una cuenta de activo y la
+  de compras una de pasivo. En los demás planes no cambia nada.
+
+## 19.0.2.3.1 (2026-11-18)
+- Corrige el error al imprimir la factura preimpresa: `AttributeError: 'res.partner' object has no attribute
+  'mobile'`. En Odoo 19 el contacto solo tiene `phone`. Agrega pruebas con una factura de cliente real.
+
+## 19.0.2.3.0 (2026-11-18)
+- **Factura preimpresa (carta):** nueva entrada «Factura preimpresa (carta)» en Imprimir de las facturas de clientes
+  (Contabilidad → Clientes → Facturas). Hay dos formas, según la moneda de la factura: bolívares y dólares (u otra
+  moneda). Solo imprime los datos variables: no dibuja el encabezado (logo, datos de la empresa, «Forma libre» y
+  «N° de control»), el pie de la imprenta ni el recuadro «Emitir el cheque…», porque el papel ya los trae.
+- La forma en otra moneda agrega la cuenta para cobros en dólares, la tasa del BCV y las equivalencias en bolívares
+  (base imponible, exento, no sujeto, IVA y total).
+- Ajustes → Contabilidad → «Factura preimpresa»: cuenta para cobros en dólares y desplazamiento horizontal y
+  vertical en milímetros para ajustar el papel en la impresora.
+- Solo facturas de clientes; caben 18 renglones. «PDF de la factura» y «PDF sin pago» no cambian.
+
+## 19.0.2.2.5 (2026-11-17)
+- La lista **Contabilidad → Configuración → Concepto de Retención ISLR** muestra la columna «Códigos SENIAT»:
+  los códigos de las tasas de cada concepto, sin repetir y separados por coma. No cambia datos.
+
+## 19.0.2.2.4 (2026-11-17)
+- **VES es la moneda por defecto de Venezuela**, no VEF: el país `base.ve` usa VES y VES queda activa
+  (`data/res_country_ve.xml`). Solo afecta a las compañías que se creen después.
+- Al actualizar, las compañías sin asientos que sigan en VEF pasan a VES, y VEF se archiva si ninguna compañía
+  la usa (`hooks.retire_vef`). Migración `19.0.2.2.4`. Una compañía con asientos no se toca (Odoo no lo permite).
+
+## 19.0.2.2.3 (2026-11-17)
+- Los **libros de Ventas y de Compras** salen en orden cronológico (fecha de emisión y hora de registro del
+  documento); las notas de crédito y de débito van después de su factura. Migración `19.0.2.2.3`: reordena los
+  libros en borrador; los confirmados no se tocan.
+
+## 19.0.2.2.2 (2026-11-17)
+- **Número de comprobante obligatorio** en la retención de IVA de clientes: en el formulario, al confirmar y en el
+  asistente «Registrar Retención de IVA». Los comprobantes de proveedores no cambian.

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="extra_account_move_venezuela" model="ir.ui.view">
+        <field name="name">Extra account.move Venezuela</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <button name="generate_islr" string="Generar Retención ISLR" type="object" class="oe_highlight" invisible="islr_wh_doc_id or state != 'posted'"/>
+            </header>
+
+            <xpath expr="(//field[@name='partner_id'])[1]" position="after">
+                <field name="contribuyente_seniat"/>
+                <field name="rif" string="RIF"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt', 'in_invoice', 'in_refund', 'in_receipt') or people_type_company1 == 'pjnd'"/>
+                <field name="nationality1" string="Tipo de Documento"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt', 'in_invoice', 'in_refund', 'in_receipt') or company_type1 == 'company'"/>
+                <field name="identification_id1" string="Documento de Identidad"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt', 'in_invoice', 'in_refund', 'in_receipt') or company_type1 == 'company'"/>
+            </xpath>
+
+            <xpath expr="(//field[@name='ref'])[1]" position="after">
+                <field name="invoice_reverse_purchase_id" string="Referencia Factura origen" force_save="1"
+                       domain="[('move_type', '=', 'in_invoice'), ('state', '=', 'posted'), ('partner_id', '=', partner_id)]"
+                       invisible="move_type not in ('in_refund', 'in_receipt')"
+                       required="move_type in ('in_refund', 'in_receipt')"
+                       readonly="state in ('posted', 'cancel')"/>
+                <field name="marck_paper" string="Papel para anular"
+                       invisible="state != 'posted' or move_type not in ('out_invoice', 'out_refund', 'out_receipt', 'in_invoice', 'in_refund', 'in_receipt')"/>
+                <field name="maq_fiscal_p" string="¿Máquina Fiscal?"
+                       invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt')"/>
+                <field name="nro_ctrl" string="Número de Control" force_save="1"
+                       required="move_type in ('out_invoice', 'out_refund', 'out_receipt', 'in_invoice', 'in_refund', 'in_receipt') and not maq_fiscal_p"
+                       readonly="state != 'draft'"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt', 'in_invoice', 'in_refund', 'in_receipt')"/>
+                <field name="supplier_invoice_number" force_save="1" string="Número de Factura de Proveedor"
+                       required="move_type != 'entry' and move_type not in ('out_invoice', 'out_refund', 'out_receipt') and not maq_fiscal_p"
+                       readonly="state != 'draft'"
+                       invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt')"/>
+                <field name="invoice_import_id" invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt') or people_type_company1 != 'pjnd'"/>
+            </xpath>
+
+            <xpath expr="//div[@name='journal_div']" position="after">
+                <field name="supplier_rank1" invisible="1"/>
+                <field name="customer_rank1" invisible="1"/>
+                <field name="company_type1" invisible="1"/>
+                <field name="people_type_company1" invisible="1"/>
+                <field name="people_type_individual1" invisible="1"/>
+                <field name="nro_planilla_impor" string="N° de Planilla de Importación"
+                       invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt') or people_type_company1 != 'pjnd'"
+                       required="move_type in ('in_invoice', 'in_refund', 'in_receipt') and people_type_company1 == 'pjnd'"/>
+                <field name="nro_expediente_impor" string="N° de Expediente de Importación"
+                       invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt') or people_type_company1 != 'pjnd'"
+                       required="move_type in ('in_invoice', 'in_refund', 'in_receipt') and people_type_company1 == 'pjnd'"/>
+                <field name="fecha_importacion" string="Fecha de la Planilla de Importación"
+                       invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt') or people_type_company1 != 'pjnd'"
+                       required="people_type_company1 == 'pjnd'"/>
+            </xpath>
+
+            <xpath expr="(//page[@name='other_info'])[1]" position="inside">
+                <group>
+                    <separator string="Información fiscal"/>
+                    <field name="sin_cred"/>
+                    <field name="create_invoice" invisible="1"/>
+                    <button name="%(action_wiz_nroctrl)d" type="action" string="Cambiar Número de Control"
+                            invisible="state == 'draft'"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="extra_account_move_search_venezuela" model="ir.ui.view">
+        <field name="name">Extra account.move.search Venezuela</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_invoice_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='late']" position="after">
+                <filter name="paper_anu" string="Papel Dañado" domain="[('paper_anu', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="extra_account_move_tree_venezuela" model="ir.ui.view">
+        <field name="name">Extra account.move list Venezuela</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="nro_ctrl" string="N° Control"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

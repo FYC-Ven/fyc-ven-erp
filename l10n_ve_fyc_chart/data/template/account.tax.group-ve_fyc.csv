@@ -1,0 +1,2 @@
+"id","name","country_id","tax_payable_account_id","tax_receivable_account_id"
+"ve_fyc_tax_group_iva","IVA","base.ve","ve_fyc_21050204","ve_fyc_110506"

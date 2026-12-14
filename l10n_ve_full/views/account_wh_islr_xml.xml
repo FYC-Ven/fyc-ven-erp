@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_xml_islr_list" model="ir.ui.view">
+        <field name="name">account.wh.islr.xml.list</field>
+        <field name="model">account.wh.islr.xml</field>
+        <field name="arch" type="xml">
+            <list string="Retención de líneas para XML">
+                <field name="name"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'confirmed'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_xml_islr_form" model="ir.ui.view">
+        <field name="name">account.wh.islr.xml.form</field>
+        <field name="model">account.wh.islr.xml</field>
+        <field name="arch" type="xml">
+            <form string="Retención de líneas para XML">
+                <header>
+                    <button name="action_generate_line_xml" string="Generar Líneas del XML" invisible="state != 'draft'" type="object"/>
+                    <button name="action_confirm" string="Confirmar" invisible="state != 'draft'" type="object" class="oe_highlight"/>
+                    <button name="action_done" string="Validar XML" invisible="state != 'confirmed'" type="object" class="oe_highlight"/>
+                    <button name="action_cancel_draft" string="Cambiar a Borrador" invisible="state not in ('confirmed', 'done')" type="object"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="state != 'draft'"/>
+                            <field name="date_start" readonly="state != 'draft'"/>
+                            <field name="date_end" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Líneas de Retención de Facturas">
+                            <field name="invoice_xml_ids" nolabel="1">
+                                <list string="Detalle del XML" editable="bottom">
+                                    <field name="partner_vat"/>
+                                    <field name="partner_id"/>
+                                    <field name="invoice_number"/>
+                                    <field name="concept_code"/>
+                                    <field name="base"/>
+                                    <field name="porcent_rete"/>
+                                    <field name="wh" sum="Total"/>
+                                    <field name="date_ret"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group>
+                                    <field name="amount_total_ret"/>
+                                    <field name="amount_total_base"/>
+                                </group>
+                                <group>
+                                    <field name="xml_filename" string=" " invisible="1"/>
+                                    <field name="xml_binary" filename="xml_filename" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Líneas de Retención de Empleados">
+                            <group>
+                                <button name="import_xml_employee" string="Importar Retenciones a Empleados" type="object" invisible="state != 'draft'"/>
+                                <button name="download_xml_employee_template" string="Descargar Plantilla" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                            </group>
+                            <field name="employee_xml_ids" nolabel="1">
+                                <list string="Detalle del XML">
+                                    <field name="partner_vat"/>
+                                    <field name="partner_id" domain="[('parent_id', '=', False)]" string="Empleado"/>
+                                    <field name="concept_code"/>
+                                    <field name="base"/>
+                                    <field name="porcent_rete"/>
+                                    <field name="wh" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_xml_islr_search" model="ir.ui.view">
+        <field name="name">account.wh.islr.xml.search</field>
+        <field name="model">account.wh.islr.xml</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Archivo XML de ISLR">
+                <field name="company_id"/>
+                <field name="user_id"/>
+                <filter name="draft" string="Borrador" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmado" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="done" string="Realizado" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter string="Estado" name="group_state" domain="[]" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_xml_islr">
+        <field name="name">Generar Archivo XML de ISLR</field>
+        <field name="res_model">account.wh.islr.xml</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_xml_islr_search"/>
+        <field name="help">Con esta opción puede crear y administrar la generación del archivo XML requerido mensualmente por el SENIAT como agente de retención de ingresos.</field>
+    </record>
+
+    <record model="ir.rule" id="xml_islr_company_rule">
+        <field name="name">XML ISLR: multi-compañía</field>
+        <field name="model_id" ref="model_account_wh_islr_xml"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <menuitem id="menu_action_xml_islr" name="Generar Archivo XML de ISLR" parent="account.menu_finance_reports" action="action_xml_islr"/>
+</odoo>

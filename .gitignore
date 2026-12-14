@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.xlsx
+*.xls
+*.zip
+*.sql
+*.dump
+*.pdf
+*.docx
+.env
+.DS_Store

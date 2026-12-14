@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_salary_rule_currency_list" model="ir.ui.view">
+        <field name="name">hr.salary.rule.currency.list</field>
+        <field name="model">hr.salary.rule</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0">
+                <field name="struct_id" readonly="1"/>
+                <field name="code" readonly="1"/>
+                <field name="name" readonly="1"/>
+                <field name="l10n_ve_currency"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_salary_rule_currency" model="ir.actions.act_window">
+        <field name="name">Moneda de los conceptos</field>
+        <field name="res_model">hr.salary.rule</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_salary_rule_currency_list"/>
+        <field name="domain">[('struct_id.country_id.code', '=', 'VE')]</field>
+    </record>
+
+    <menuitem id="menu_salary_rule_currency"
+              action="action_salary_rule_currency"
+              parent="menu_hr_payroll_ve"
+              sequence="60"
+              groups="hr_payroll.group_hr_payroll_manager"/>
+</odoo>

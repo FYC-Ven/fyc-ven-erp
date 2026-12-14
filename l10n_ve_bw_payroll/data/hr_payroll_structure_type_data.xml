@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 BWEALTHICS LLC -->
+<odoo>
+    <record id="structure_type_employee_ve" model="hr.payroll.structure.type">
+        <field name="name">Venezuela: Empleado</field>
+        <field name="wage_type">monthly</field>
+        <field name="default_schedule_pay">semi-monthly</field>
+        <field name="country_id" ref="base.ve"/>
+        <field name="default_resource_calendar_id" eval="ref('resource.resource_calendar_std', raise_if_not_found=False)"/>
+    </record>
+
+    <record id="structure_type_worker_ve" model="hr.payroll.structure.type">
+        <field name="name">Venezuela: Obrero</field>
+        <field name="wage_type">monthly</field>
+        <field name="default_schedule_pay">weekly</field>
+        <field name="country_id" ref="base.ve"/>
+        <field name="default_resource_calendar_id" eval="ref('resource.resource_calendar_std', raise_if_not_found=False)"/>
+    </record>
+
+    <record id="structure_type_honorarios_ve" model="hr.payroll.structure.type">
+        <field name="name">Venezuela: Honorarios Profesionales</field>
+        <field name="wage_type">monthly</field>
+        <field name="default_schedule_pay">monthly</field>
+        <field name="country_id" ref="base.ve"/>
+        <field name="default_resource_calendar_id" eval="ref('resource.resource_calendar_std', raise_if_not_found=False)"/>
+    </record>
+</odoo>

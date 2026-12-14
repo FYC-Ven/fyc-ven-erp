@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_inventory_book">
+        <t t-call="web.html_container">
+            <div class="article">
+                <div class="page">
+                    <div class="text-center">
+                        <h5><b>Nombre de la Empresa:</b> <span t-esc="company.name"/></h5>
+                        <h5><b>RIF:</b> <span t-esc="company.partner_id.rif"/></h5>
+                        <h2><b>LIBRO DE INVENTARIO</b></h2>
+                        <h5>Desde: <span t-esc="data.date_start"/> — Hasta: <span t-esc="data.date_end"/></h5>
+                    </div>
+                    <table class="table table-sm o_main_table" style="font-size:x-small;">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" class="text-center" style="border-top:1px solid black;">Código</th>
+                                <th rowspan="2" class="text-center" style="border-top:1px solid black;">Descripción</th>
+                                <th colspan="3" class="text-center" style="border-top:1px solid black;"><b>Inventario Inicial</b></th>
+                                <th colspan="3" class="text-center" style="border-top:1px solid black;"><b>Entradas del Período</b></th>
+                                <th colspan="3" class="text-center" style="border-top:1px solid black;"><b>Salidas del Período</b></th>
+                                <th colspan="3" class="text-center" style="border-top:1px solid black;"><b>Inventario Final</b></th>
+                            </tr>
+                            <tr>
+                                <th class="text-center" style="border-bottom:1px solid black;">Existencia</th>
+                                <th class="text-center" style="border-bottom:1px solid black;">Costo Unit.</th>
+                                <th class="text-center" style="border-bottom:1px solid black;">Total</th>
+                                <th class="text-center" style="border-bottom:1px solid black;">Cantidad</th>
+                                <th class="text-center" style="border-bottom:1px solid black;">Costo Unit.</th>
+                                <th class="text-center" style="border-bottom:1px solid black;">Total</th>
+                                <th class="text-center" style="border-bottom:1px solid black;">Cantidad</th>
+                                <th class="text-center" style="border-bottom:1px solid black;">Costo Unit.</th>
+                                <th class="text-center" style="border-bottom:1px solid black;">Total</th>
+                                <th class="text-center" style="border-bottom:1px solid black;">Existencia</th>
+                                <th class="text-center" style="border-bottom:1px solid black;">Costo Unit.</th>
+                                <th class="text-center" style="border-bottom:1px solid black;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="lines" t-as="line">
+                                <td><span t-esc="line['default_code']"/></td>
+                                <td><span t-esc="line['name']"/></td>
+                                <td class="text-right"><span t-esc="'%.2f' % line['initial_qty']"/></td>
+                                <td class="text-right"><span t-esc="line['initial_unit_cost']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                                <td class="text-right"><span t-esc="line['initial_total']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                                <td class="text-right"><span t-esc="'%.2f' % line['in_qty']"/></td>
+                                <td class="text-right"><span t-esc="line['in_unit_cost']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                                <td class="text-right"><span t-esc="line['in_total']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                                <td class="text-right"><span t-esc="'%.2f' % line['out_qty']"/></td>
+                                <td class="text-right"><span t-esc="line['out_unit_cost']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                                <td class="text-right"><span t-esc="line['out_total']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                                <td class="text-right"><span t-esc="'%.2f' % line['final_qty']"/></td>
+                                <td class="text-right"><span t-esc="line['final_unit_cost']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                                <td class="text-right"><span t-esc="line['final_total']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <record id="paperformat_inventory_book" model="report.paperformat">
+        <field name="name">Libro de Inventario</field>
+        <field name="orientation">Landscape</field>
+        <field name="header_line" eval="False"/>
+        <field name="margin_top">10</field>
+        <field name="margin_right">5</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">5</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_inventory_book" model="ir.actions.report">
+        <field name="name">Libro de Inventario</field>
+        <field name="model">account.inventory.book.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_ve_full.report_inventory_book</field>
+        <field name="report_file">l10n_ve_full.report_inventory_book</field>
+        <field name="paperformat_id" ref="l10n_ve_full.paperformat_inventory_book"/>
+    </record>
+</odoo>

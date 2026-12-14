@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fiscal_book_list" model="ir.ui.view">
+        <field name="name">account.fiscal.book.list</field>
+        <field name="model">account.fiscal.book</field>
+        <field name="arch" type="xml">
+            <list string="Libros Fiscales">
+                <field name="name"/>
+                <field name="type"/>
+                <field name="period_start"/>
+                <field name="period_end"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="state" widget="badge" decoration-danger="state == 'cancel'" decoration-info="state == 'draft'" decoration-warning="state == 'confirmed'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fiscal_book_form" model="ir.ui.view">
+        <field name="name">account.fiscal.book.form</field>
+        <field name="model">account.fiscal.book</field>
+        <field name="arch" type="xml">
+            <form string="Libro Fiscal">
+                <header>
+                    <button name="action_link_invoices" type="object" string="Vincular Facturas y Retenciones" class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_build_book_lines" type="object" string="Armar Líneas del Libro" class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_confirm" type="object" string="Aprobar" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Enviar al SENIAT" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_cancel" type="object" string="Cancelar" invisible="state not in ('draft', 'confirmed')" confirm="¿Cancelar este libro fiscal? Se desvinculan todas las facturas y retenciones asociadas."/>
+                    <button name="action_set_to_draft" type="object" string="Restablecer a Borrador" invisible="state != 'cancel'"/>
+                    <button name="action_export_xlsx" type="object" string="Exportar a Excel" invisible="not fbl_ids"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="type" readonly="state != 'draft'"/>
+                            <field name="article_number" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="time_period" readonly="state != 'draft'"/>
+                            <field name="period_start" readonly="state != 'draft' or time_period != 'custom'"/>
+                            <field name="period_end" readonly="state != 'draft' or time_period != 'custom'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Líneas del Libro">
+                            <field name="fbl_ids" readonly="1">
+                                <list string="Líneas">
+                                    <field name="rank"/>
+                                    <field name="emission_date"/>
+                                    <field name="doc_type"/>
+                                    <field name="void_form"/>
+                                    <field name="type"/>
+                                    <field name="partner_name"/>
+                                    <field name="partner_vat"/>
+                                    <field name="invoice_number"/>
+                                    <field name="numero_debit_credit"/>
+                                    <field name="ctrl_number"/>
+                                    <field name="get_wh_vat" sum="Retención IVA"/>
+                                    <field name="total_with_iva" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Resumen de Impuestos">
+                            <field name="fbts_ids" readonly="1">
+                                <list string="Resumen">
+                                    <field name="op_type"/>
+                                    <field name="tax_type"/>
+                                    <field name="base_amount_sum" sum="Total"/>
+                                    <field name="tax_amount_sum" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Facturas Vinculadas">
+                            <label for="invoice_ids" string="Facturas Confirmadas del Período"/>
+                            <field name="invoice_ids" readonly="1" nolabel="1">
+                                <list string="Facturas Confirmadas">
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="partner_id"/>
+                                    <field name="nro_ctrl"/>
+                                    <field name="amount_total" sum="Total"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                            <label for="issue_invoice_ids" string="Facturas Pendientes por Emitir"/>
+                            <field name="issue_invoice_ids" readonly="1" nolabel="1">
+                                <list string="Facturas Pendientes">
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="partner_id"/>
+                                    <field name="amount_total" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Retenciones de IVA Vinculadas">
+                            <field name="iwdl_ids" readonly="1">
+                                <list string="Retenciones de IVA">
+                                    <field name="name"/>
+                                    <field name="invoice_id"/>
+                                    <field name="date_ret"/>
+                                    <field name="base_ret" sum="Base"/>
+                                    <field name="amount_tax_ret" sum="Retenido"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Otra Información">
+                            <group>
+                                <field name="partner_addr"/>
+                                <field name="month_year"/>
+                                <field name="base_amount"/>
+                                <field name="tax_amount"/>
+                            </group>
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fiscal_book_search" model="ir.ui.view">
+        <field name="name">account.fiscal.book.search</field>
+        <field name="model">account.fiscal.book</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Libro Fiscal">
+                <field name="name"/>
+                <filter name="purchase" string="Libro de Compra" domain="[('type', '=', 'purchase')]"/>
+                <filter name="sale" string="Libro de Venta" domain="[('type', '=', 'sale')]"/>
+                <separator/>
+                <filter name="draft" string="Borrador" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmado" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="done" string="Realizado" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter string="Tipo" name="group_type" domain="[]" context="{'group_by': 'type'}"/>
+                    <filter string="Estado" name="group_state" domain="[]" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fiscal_book_purchase" model="ir.actions.act_window">
+        <field name="name">Libro de Compras</field>
+        <field name="res_model">account.fiscal.book</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_fiscal_book_search"/>
+        <field name="context">{'default_type': 'purchase', 'type': 'purchase', 'search_default_purchase': 1}</field>
+    </record>
+
+    <record id="action_fiscal_book_sale" model="ir.actions.act_window">
+        <field name="name">Libro de Ventas</field>
+        <field name="res_model">account.fiscal.book</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_fiscal_book_search"/>
+        <field name="context">{'default_type': 'sale', 'type': 'sale', 'search_default_sale': 1}</field>
+    </record>
+
+    <menuitem id="menu_fiscal_book_root" name="Libros Fiscales" parent="account.menu_finance_reports" sequence="300"/>
+    <menuitem id="menu_fiscal_book_purchase" name="Libro de Compras" parent="menu_fiscal_book_root" action="action_fiscal_book_purchase" sequence="10"/>
+    <menuitem id="menu_fiscal_book_sale" name="Libro de Ventas" parent="menu_fiscal_book_root" action="action_fiscal_book_sale" sequence="20"/>
+</odoo>

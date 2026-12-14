@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 BWEALTHICS LLC -->
+<odoo>
+    <record id="view_control_number_wizard_form" model="ir.ui.view">
+        <field name="name">l10n.ve.control.number.wizard.form</field>
+        <field name="model">l10n.ve.control.number.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_apply" type="object" string="Guardar el cambio"
+                            class="btn-primary"/>
+                </header>
+                <div class="text-muted mb-3">
+                    El número de control es <b>único por banco y común a todas las compañías</b>: al
+                    cambiarlo aquí cambia en todas. Cada archivo que se genera usa un número y el
+                    siguiente sube en 1. Corríjalo solo si la secuencia se desordenó (por ejemplo, se
+                    hizo un archivo fuera del sistema) o al empezar un año. Queda anotado quién lo
+                    cambió, cuándo y por qué.
+                </div>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="name"/>
+                        <field name="current_number"/>
+                        <field name="new_number"/>
+                        <field name="bank_format" column_invisible="1"/>
+                        <field name="seen_number" column_invisible="1"/>
+                    </list>
+                </field>
+                <group>
+                    <field name="reason" placeholder="Ej.: se generó el archivo 640 fuera del sistema"/>
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_control_number_wizard" model="ir.actions.act_window">
+        <field name="name">Números de control</field>
+        <field name="res_model">l10n.ve.control.number.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_control_number"
+              action="action_control_number_wizard"
+              parent="menu_l10n_ve_nomina"
+              sequence="41"
+              groups="hr_payroll.group_hr_payroll_user"/>
+</odoo>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_generate_txt_iva_list" model="ir.ui.view">
+        <field name="name">account.wh.iva.txt.list</field>
+        <field name="model">account.wh.iva.txt</field>
+        <field name="arch" type="xml">
+            <list string="TXT de Retención de IVA">
+                <field name="name"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="amount_total_ret"/>
+                <field name="amount_total_base"/>
+                <field name="type"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="state" widget="badge" decoration-danger="state == 'cancel'" decoration-info="state == 'draft'" decoration-warning="state == 'confirmed'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_generate_txt_iva_form" model="ir.ui.view">
+        <field name="name">account.wh.iva.txt.form</field>
+        <field name="model">account.wh.iva.txt</field>
+        <field name="arch" type="xml">
+            <form string="Líneas de Retención para TXT IVA">
+                <header>
+                    <button name="action_generate_lines_txt" string="Generar Líneas TXT" invisible="state != 'draft'" type="object" class="oe_highlight"/>
+                    <button name="action_confirm" string="Confirmar" invisible="state != 'draft'" type="object" class="oe_highlight"/>
+                    <button name="action_done" string="Generar TXT" invisible="state != 'confirmed'" type="object" class="oe_highlight"/>
+                    <button name="action_anular" string="Cancelar" invisible="state not in ('confirmed', 'done')" type="object"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="state != 'draft'"/>
+                            <field name="date_start" readonly="state != 'draft'"/>
+                            <field name="date_end" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="type" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Líneas de Retención">
+                            <field name="txt_ids" nolabel="1">
+                                <list string="Líneas TXT" create="false">
+                                    <field name="partner_id" readonly="1" force_save="1"/>
+                                    <field name="invoice_id" readonly="1" force_save="1"/>
+                                    <field name="voucher_id" readonly="1" force_save="1"/>
+                                    <field name="untaxed" readonly="1" force_save="1"/>
+                                    <field name="amount_withheld" readonly="1" force_save="1"/>
+                                    <field name="tax_wh_iva_id" readonly="1" force_save="1"/>
+                                    <field name="amount_sdcf" readonly="1" force_save="1"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group>
+                                    <field name="amount_total_ret" readonly="1" force_save="1"/>
+                                    <field name="amount_total_base" readonly="1" force_save="1"/>
+                                </group>
+                                <group>
+                                    <field name="txt_name" invisible="1"/>
+                                    <field name="txt_file" string="Archivo TXT" filename="txt_name" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_generate_text_iva">
+        <field name="name">Generar TXT</field>
+        <field name="res_model">account.wh.iva.txt</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Con esta opción puedes crear y manejar la generación del Archivo TXT de IVA, requerido por el SENIAT para los agentes de retención de IVA.</field>
+    </record>
+
+    <record model="ir.rule" id="txt_iva_company_rule">
+        <field name="name">TXT IVA: multi-company</field>
+        <field name="model_id" ref="model_account_wh_iva_txt"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <menuitem id="menu_action_generate_txt_iva" name="Generar TXT IVA" parent="account.menu_finance_reports" action="action_generate_text_iva"/>
+</odoo>

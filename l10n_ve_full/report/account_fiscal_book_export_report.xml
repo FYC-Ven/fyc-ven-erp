@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_fiscal_book_export">
+        <t t-call="web.html_container">
+            <div class="article">
+                <t t-foreach="data" t-as="book">
+                    <table style="width:100%">
+                        <tr>
+                            <td style="width:20%;">
+                                <img t-att-src="image_data_uri(book.company_id.logo)" style="width:200px; height:70px"/>
+                            </td>
+                            <td style="width:50%;text-align:center;">
+                                <p style="font-size:20px;color:black;text-align:center;">
+                                    <span t-esc="'LIBRO DE VENTAS' if book.type == 'sale' else 'LIBRO DE COMPRAS'"/>
+                                </p>
+                                <p style="text-align:center;"><span t-esc="book.company_id.name"/> — RIF: <span t-esc="book.company_id.partner_id.rif"/></p>
+                            </td>
+                            <td style="width:30%;text-align:left;font-style:italic;">
+                                <span t-esc="book.partner_addr"/><br/>
+                                Período: <span t-esc="book.period_start.strftime('%d/%m/%Y')"/> al <span t-esc="book.period_end.strftime('%d/%m/%Y')"/><br/>
+                                Estado: <span t-esc="dict(book._fields['state'].selection).get(book.state)"/>
+                            </td>
+                        </tr>
+                    </table>
+                    <br/>
+                    <table style="font-size:8px;width:100%">
+                        <tr style="font-weight:bold;">
+                            <t t-foreach="columns" t-as="col">
+                                <th style="text-align:center;background-color:#fff5af;border:1px solid #000;padding:2px;">
+                                    <span t-esc="col[1]"/>
+                                </th>
+                            </t>
+                        </tr>
+                        <tr t-foreach="book.fbl_ids.sorted('rank')" t-as="line">
+                            <t t-foreach="columns" t-as="col">
+                                <td style="text-align:center;border:1px solid #000;padding:2px;">
+                                    <t t-if="col[2] == 'amount'">
+                                        <span t-esc="model.separador_cifra(line._export_field_value(col[0]))"/>
+                                    </t>
+                                    <t t-elif="col[2] == 'date'">
+                                        <t t-set="dval" t-value="line._export_field_value(col[0])"/>
+                                        <span t-esc="dval.strftime('%d/%m/%Y') if dval else ''"/>
+                                    </t>
+                                    <t t-else="">
+                                        <span t-esc="line._export_field_value(col[0])"/>
+                                    </t>
+                                </td>
+                            </t>
+                        </tr>
+                        <tr style="font-weight:bold;">
+                            <td style="text-align:right;border:1px solid #000;padding:2px;">
+                                <t t-esc="'Totales'"/>
+                            </td>
+                            <t t-foreach="columns[1:]" t-as="col">
+                                <td style="text-align:center;border:1px solid #000;padding:2px;">
+                                    <t t-if="col[2] == 'amount'">
+                                        <span t-esc="model.separador_cifra(sum(book.fbl_ids.mapped(col[0])))"/>
+                                    </t>
+                                </td>
+                            </t>
+                        </tr>
+                    </table>
+                    <br/>
+                    <table style="font-size:10px;width:60%">
+                        <tr style="font-weight:bold;">
+                            <th style="text-align:center;background-color:#fff5af;border:1px solid #000;padding:3px;">Tipo de Operación</th>
+                            <th style="text-align:center;background-color:#fff5af;border:1px solid #000;padding:3px;">Tipo de Alícuota</th>
+                            <th style="text-align:center;background-color:#fff5af;border:1px solid #000;padding:3px;">Base Imponible</th>
+                            <th style="text-align:center;background-color:#fff5af;border:1px solid #000;padding:3px;">Monto</th>
+                        </tr>
+                        <tr t-foreach="book.fbts_ids" t-as="summary">
+                            <td style="text-align:center;border:1px solid #000;padding:3px;">
+                                <span t-esc="dict(summary._fields['op_type'].selection).get(summary.op_type)"/>
+                            </td>
+                            <td style="text-align:center;border:1px solid #000;padding:3px;">
+                                <span t-esc="dict(summary._fields['tax_type'].selection).get(summary.tax_type)"/>
+                            </td>
+                            <td style="text-align:center;border:1px solid #000;padding:3px;">
+                                <span t-esc="model.separador_cifra(summary.base_amount_sum)"/>
+                            </td>
+                            <td style="text-align:center;border:1px solid #000;padding:3px;">
+                                <span t-esc="model.separador_cifra(summary.tax_amount_sum)"/>
+                            </td>
+                        </tr>
+                    </table>
+                    <p style="page-break-after:always;"/>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <record id="paperformat_fiscal_book_export" model="report.paperformat">
+        <field name="name">Libro Fiscal (Exportación)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="header_line" eval="False"/>
+        <field name="margin_top">10</field>
+        <field name="margin_right">3</field>
+        <field name="margin_bottom">5</field>
+        <field name="margin_left">3</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_fiscal_book_export" model="ir.actions.report">
+        <field name="name">Libro Fiscal (PDF)</field>
+        <field name="model">account.fiscal.book</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_ve_full.report_fiscal_book_export</field>
+        <field name="report_file">l10n_ve_full.report_fiscal_book_export</field>
+        <field name="paperformat_id" ref="l10n_ve_full.paperformat_fiscal_book_export"/>
+        <field name="binding_model_id" ref="model_account_fiscal_book"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

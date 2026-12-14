@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo todavia declara el Bolivar Fuerte (VEF, reemplazado en 2018) como moneda de Venezuela, y de
+         ahi sale como moneda por defecto de una compania venezolana nueva. La moneda vigente es el
+         Bolivar Soberano (VES). Esto solo cambia el valor por defecto de las companias que se creen
+         despues: una compania que ya existe conserva su moneda (Odoo no permite cambiarla si ya tiene
+         asientos; ver hooks.fix_company_currency). -->
+    <record id="base.VES" model="res.currency">
+        <field name="active" eval="True"/>
+    </record>
+    <record id="base.ve" model="res.country">
+        <field name="currency_id" ref="base.VES"/>
+    </record>
+</odoo>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_wh_islr_rate_form" model="ir.ui.view">
+        <field name="name">account.wh.islr.rates.form</field>
+        <field name="model">account.wh.islr.rates</field>
+        <field name="arch" type="xml">
+            <form string="Tasa de Retención de ISLR">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="base"/>
+                            <field name="minimum"/>
+                            <field name="residence"/>
+                        </group>
+                        <group>
+                            <field name="wh_perc"/>
+                            <field name="nature"/>
+                            <field name="subtract"/>
+                            <field name="rate2"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wh_islr_rate_list" model="ir.ui.view">
+        <field name="name">account.wh.islr.rates.list</field>
+        <field name="model">account.wh.islr.rates</field>
+        <field name="arch" type="xml">
+            <list string="Tasas de Retención de ISLR">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="base"/>
+                <field name="minimum"/>
+                <field name="wh_perc"/>
+                <field name="subtract"/>
+                <field name="residence"/>
+                <field name="nature"/>
+                <field name="rate2"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_wh_islr_rates" model="ir.actions.act_window">
+        <field name="name">Tasas de Retención de ISLR</field>
+        <field name="res_model">account.wh.islr.rates</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_finance_islr_rates" name="Tasas de Retención de ISLR" sequence="8" parent="l10n_ve_full.menu_finance_fiscal_settings" action="action_wh_islr_rates"/>
+</odoo>

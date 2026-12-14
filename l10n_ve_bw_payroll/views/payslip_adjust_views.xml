@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 BWEALTHICS LLC -->
+<odoo>
+    <!-- ===================== Catálogo de conceptos adicionales ===================== -->
+    <record id="view_payroll_concept_list" model="ir.ui.view">
+        <field name="name">l10n.ve.payroll.concept.list</field>
+        <field name="model">l10n.ve.payroll.concept</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="kind"/>
+                <field name="honorarios"/>
+                <field name="auto_apply"/>
+                <field name="fortnight"/>
+                <field name="amount"/>
+                <field name="amount_usd"/>
+                <field name="is_salary"/>
+                <field name="is_percent"/>
+                <field name="by_hours"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_payroll_concept_form" model="ir.ui.view">
+        <field name="name">l10n.ve.payroll.concept.form</field>
+        <field name="model">l10n.ve.payroll.concept</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="kind" readonly="id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="is_salary" readonly="id"
+                                   invisible="kind == 'deduccion' or honorarios"/>
+                            <field name="is_percent" readonly="id"/>
+                            <field name="by_hours" readonly="id"
+                                   invisible="kind != 'deduccion' or honorarios or is_percent or amount_usd"/>
+                            <field name="active" invisible="not id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="auto_apply"/>
+                            <field name="fortnight" readonly="not auto_apply"
+                                   required="auto_apply"/>
+                            <field name="honorarios" readonly="id"/>
+                        </group>
+                        <group>
+                            <field name="fixed_amount" invisible="auto_apply" force_save="1"/>
+                            <field name="amount" string="Monto"
+                                   invisible="is_percent or by_hours or not (fixed_amount or auto_apply)"
+                                   required="(fixed_amount or auto_apply) and not is_percent and not by_hours"/>
+                            <field name="amount" string="Horas"
+                                   invisible="not by_hours or not (fixed_amount or auto_apply)"
+                                   required="by_hours and (fixed_amount or auto_apply)"/>
+                            <field name="amount" string="Porcentaje (%)"
+                                   invisible="not is_percent or not (fixed_amount or auto_apply)"
+                                   required="(fixed_amount or auto_apply) and is_percent"/>
+                            <field name="amount_usd"
+                                   invisible="is_percent or by_hours or not (fixed_amount or auto_apply)"/>
+                            <field name="base_concept_ids" widget="many2many_tags"
+                                   invisible="kind != 'deduccion' or not is_percent"
+                                   domain="[('kind', '=', 'asignacion'), ('honorarios', '=', honorarios), ('counterpart_of_id', '=', False), ('id', '!=', id)]"
+                                   options="{'no_create': True}"/>
+                            <field name="base_period"
+                                   invisible="not base_concept_ids"
+                                   required="base_concept_ids"/>
+                            <field name="counterpart_on"
+                                   invisible="not auto_apply or fortnight != '1'"/>
+                            <field name="counterpart_name"
+                                   invisible="not counterpart_on or not auto_apply or fortnight != '1'"
+                                   required="counterpart_on and auto_apply and fortnight == '1'"/>
+                            <field name="once_run_id"
+                                   invisible="auto_apply or not fixed_amount"/>
+                        </group>
+                    </group>
+                    <group string="Cambios de tasa por fecha" invisible="not is_percent">
+                        <field name="rate_ids" nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="date_from"/>
+                                <field name="rate"/>
+                            </list>
+                        </field>
+                    </group>
+                    <div class="text-muted">
+                        <p><b>Fijo</b>: se aplica solo a todos los pagos que correspondan, en la
+                        quincena indicada, con el monto o porcentaje que indiques aquí. <b>Porcentaje</b>: el valor del concepto es un % del sueldo base del
+                        período (en Honorarios, del total de las asignaciones); aparece el campo
+                        «Porcentaje (%)» para indicarlo. Si <b>no</b> es fijo y tiene monto fijo, se aplica
+                        <b>una sola vez</b>, en la próxima corrida que se genere. Si no es fijo ni
+                        tiene monto fijo, el monto se indica recibo por recibo.
+                        <b>Aplica sobre</b> (deducción porcentual, p. ej. una retención de impuesto): el
+                        porcentaje se calcula solo sobre los conceptos elegidos; <b>Acumulado del
+                        mes</b> suma todo el mes y descuenta lo ya retenido. <b>Cambios de tasa</b>:
+                        si el porcentaje cambia, agregue una línea con la fecha desde la que rige.
+                        <b>Aplicable en 2da quincena</b> (solo en un concepto Fijo de la 1ª
+                        quincena): crea solo, para la 2ª quincena, el concepto contrario con el
+                        mismo valor (un adelanto pagado en la 1ª se descuenta en la 2ª).
+                        <b>Por horas</b> (solo deducciones, p. ej. «Permiso no remunerado»): el valor son
+                        horas, y el monto es horas × salario por hora (sueldo mensual / 30 = salario diario,
+                        entre 8 horas); se descuenta en el recibo donde se paga el sueldo (la 2ª quincena).
+                        <b>Monto fijo</b>: siempre el mismo valor. <b>Monto en
+                        $</b>: el monto es en dólares y se paga siempre en bolívares a la tasa de
+                        la fecha de pago. <b>Honorarios</b>: solo aplica a la nómina de Honorarios
+                        Profesionales (si no se marca, aplica a Empleados y Obreros).</p>
+                        <p>Un concepto "parte del salario" cotiza IVSS/RPE/FAOV, grava ISLR y
+                        cuenta para INCES, CEPP, vacaciones, utilidades y prestaciones. Uno que no
+                        lo es no tiene ningún efecto legal. El tipo, "parte del salario",
+                        "porcentaje" y "Honorarios" no se pueden cambiar una vez usado el
+                        concepto.</p>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_payroll_concept" model="ir.actions.act_window">
+        <field name="name">Conceptos adicionales</field>
+        <field name="res_model">l10n.ve.payroll.concept</field>
+        <field name="view_mode">list,form</field>
+        <!-- las contrapartidas de la 2ª quincena se manejan desde el concepto original -->
+        <field name="domain">[('counterpart_of_id', '=', False)]</field>
+    </record>
+
+    <!-- ===================== Ajustes dentro del recibo ===================== -->
+    <record id="view_hr_payslip_form_adjust" model="ir.ui.view">
+        <field name="name">hr.payslip.form.adjust.l10n.ve.bw.payroll</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_ve_add_concept" type="object" string="Agregar concepto"
+                        class="btn-secondary" invisible="state != 'draft'"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Ajustes" name="ve_adjust">
+                    <field name="l10n_ve_adjust_ids" readonly="state != 'draft'">
+                        <list editable="bottom">
+                            <field name="kind"/>
+                            <field name="rule_id"
+                                   domain="[('struct_id', '=', parent.struct_id)]"/>
+                            <field name="value" invisible="kind == 'remove'"/>
+                            <field name="previous_amount"/>
+                            <field name="reason" required="is_legal and kind != 'add'"/>
+                            <field name="is_legal" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <div class="text-muted">
+                        Agregar un concepto nuevo: botón "Agregar concepto". Para modificar o quitar
+                        uno calculado, cree una línea aquí y elija el concepto; los conceptos de ley
+                        (sueldo base, IVSS, RPE, FAOV, ISLR, INCES) piden un motivo. Los ajustes se
+                        conservan al recalcular y quedan registrados en la nómina.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ===================== Asistente "Agregar concepto" ===================== -->
+    <record id="view_adjust_wizard_form" model="ir.ui.view">
+        <field name="name">l10n.ve.adjust.wizard.form</field>
+        <field name="model">l10n.ve.adjust.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="run_id" invisible="1"/>
+                    <field name="payslip_id" invisible="1"/>
+                    <field name="for_honorarios" invisible="1"/>
+                    <field name="scope" widget="radio"
+                           invisible="not run_id or not payslip_id"/>
+                </group>
+                <group string="Concepto">
+                    <field name="concept_id" options="{'no_create': True}"/>
+                    <field name="sel_kind" invisible="not concept_id"/>
+                    <field name="sel_is_salary" invisible="not concept_id"/>
+                    <field name="sel_is_percent" invisible="not concept_id"/>
+                    <field name="sel_by_hours" invisible="not concept_id"/>
+                </group>
+                <group string="Concepto nuevo (si no existe)" invisible="concept_id">
+                    <field name="new_name"/>
+                    <field name="kind"/>
+                    <field name="is_salary" invisible="kind == 'deduccion' or for_honorarios"/>
+                    <field name="is_percent"/>
+                </group>
+                <group string="Valor">
+                    <field name="value" string="Monto / %" invisible="sel_by_hours"/>
+                    <field name="value" string="Horas" invisible="not sel_by_hours"/>
+                    <field name="reason"/>
+                </group>
+                <div class="text-muted">
+                    "Parte del salario": cotiza IVSS/RPE/FAOV, grava ISLR y cuenta para INCES,
+                    CEPP, vacaciones, utilidades y prestaciones. Si no lo es, no tiene ningún
+                    efecto legal. "Porcentaje": el valor es un % del sueldo base del período.
+                </div>
+                <footer>
+                    <button name="action_apply" type="object" string="Agregar" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_adjust_wizard" model="ir.actions.act_window">
+        <field name="name">Agregar concepto</field>
+        <field name="res_model">l10n.ve.adjust.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Botón en la corrida: agregar un concepto a todos los recibos -->
+    <record id="view_payroll_run_form_adjust" model="ir.ui.view">
+        <field name="name">l10n.ve.payroll.run.form.adjust</field>
+        <field name="model">l10n.ve.payroll.run</field>
+        <field name="inherit_id" ref="payroll_run_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_print_prenomina']" position="before">
+                <button name="action_ve_add_concept" type="object" string="Agregar concepto"
+                        class="btn-secondary"
+                        invisible="state != 'draft' or not payslip_count"/>
+            </xpath>
+            <xpath expr="//button[@name='action_print_prenomina']" position="after">
+                <button name="action_print_recibos" type="object"
+                        string="Imprimir recibos de pago (PDF)" class="btn-secondary"
+                        invisible="state not in ('issued', 'closed')"/>
+                <button name="action_send_recibos" type="object"
+                        string="Enviar recibos por email" class="btn-primary"
+                        invisible="state != 'closed'"
+                        groups="hr_payroll.group_hr_payroll_manager"
+                        confirm="Cada trabajador recibirá por correo su recibo de pago. Hágalo solo después de haber pagado la nómina. ¿Continuar?"/>
+            </xpath>
+            <xpath expr="//field[@name='payslip_count']" position="after">
+                <field name="receipts_sent_count" invisible="state != 'closed'"/>
+            </xpath>
+            <xpath expr="//field[@name='payslip_ids']/list/field[@name='state']" position="before">
+                <field name="l10n_ve_receipt_sent" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_payroll_concept"
+              action="action_payroll_concept"
+              parent="menu_l10n_ve_nomina"
+              sequence="30"
+              groups="hr_payroll.group_hr_payroll_manager"/>
+</odoo>

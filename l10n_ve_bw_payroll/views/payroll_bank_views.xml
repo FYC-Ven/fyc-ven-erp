@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 BWEALTHICS LLC -->
+<odoo>
+    <record id="view_payroll_bank_list" model="ir.ui.view">
+        <field name="name">l10n.ve.payroll.bank.list</field>
+        <field name="model">l10n.ve.payroll.bank</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="bank_format"/>
+                <field name="sudeban_code"/>
+                <field name="debit_account"/>
+                <field name="control_next"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_payroll_bank_form" model="ir.ui.view">
+        <field name="name">l10n.ve.payroll.bank.form</field>
+        <field name="model">l10n.ve.payroll.bank</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Banco">
+                            <field name="bank_id"/>
+                            <field name="name"/>
+                            <field name="bank_format"/>
+                            <field name="sudeban_code"/>
+                            <field name="file_prefix"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="not id"/>
+                        </group>
+                        <group string="Empresa en el archivo">
+                            <field name="ordenante_rif"/>
+                            <field name="ordenante_name" invisible="bank_format != 'banesco'"
+                                   required="bank_format == 'banesco'"/>
+                            <field name="debit_account"/>
+                            <field name="control_next"/>
+                        </group>
+                    </group>
+                    <div class="text-muted mb-3">
+                        El <b>próximo número de control</b> es único por banco y <b>común a todas las
+                        compañías</b>: al cambiarlo aquí cambia en todas. RRHH también lo puede corregir en
+                        Nómina → Números de control; los cambios quedan en el registro de abajo.
+                    </div>
+                    <group string="Valores fijos del formato">
+                        <field name="record_seq" invisible="bank_format != 'banesco'"/>
+                        <field name="desc_code" invisible="bank_format != 'banesco'"/>
+                        <field name="product_code" invisible="bank_format != 'mercantil'"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_payroll_bank" model="ir.actions.act_window">
+        <field name="name">Bancos de pago</field>
+        <field name="res_model">l10n.ve.payroll.bank</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_payroll_bank"
+              action="action_payroll_bank"
+              parent="menu_l10n_ve_nomina"
+              sequence="40"
+              groups="hr_payroll.group_hr_payroll_manager"/>
+
+    <!-- Cuentas de pago de los trabajadores: las cuentas bancarias estándar de Odoo -->
+    <record id="view_employee_bank_list" model="ir.ui.view">
+        <field name="name">res.partner.bank.list.l10n.ve.payroll</field>
+        <field name="model">res.partner.bank</field>
+        <field name="priority" eval="90"/>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0">
+                <field name="l10n_ve_employee_id" readonly="1"/>
+                <field name="acc_number"/>
+                <field name="bank_id"/>
+                <field name="l10n_ve_bank_code"/>
+                <field name="l10n_ve_used_for"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_employee_bank" model="ir.actions.act_window">
+        <field name="name">Cuentas de pago</field>
+        <field name="res_model">res.partner.bank</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_employee_bank_list"/>
+        <field name="domain">[('partner_id.employee_ids', '!=', False)]</field>
+    </record>
+
+    <menuitem id="menu_employee_bank"
+              action="action_employee_bank"
+              parent="menu_l10n_ve_nomina"
+              sequence="45"
+              groups="hr_payroll.group_hr_payroll_user"/>
+
+    <!-- Código SUDEBAN en el banco del catálogo, y "usada para" en la cuenta -->
+    <record id="view_res_bank_form_sudeban" model="ir.ui.view">
+        <field name="name">res.bank.form.sudeban.l10n.ve.payroll</field>
+        <field name="model">res.bank</field>
+        <field name="inherit_id" ref="base.view_res_bank_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="(//group)[1]" position="inside">
+                <field name="l10n_ve_sudeban_code"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_bank_form_used_for" model="ir.ui.view">
+        <field name="name">res.partner.bank.form.used.for.l10n.ve.payroll</field>
+        <field name="model">res.partner.bank</field>
+        <field name="inherit_id" ref="base.view_partner_bank_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="(//group)[1]" position="inside">
+                <field name="l10n_ve_used_for"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Datos para el banco en la ficha del trabajador (las cuentas se agregan en Personal > Cuentas bancarias) -->
+    <record id="view_hr_employee_form_bank" model="ir.ui.view">
+        <field name="name">hr.employee.form.bank.l10n.ve.bw.payroll</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="priority" eval="120"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Cuentas de pago" name="ve_bank_accounts"
+                      groups="hr_payroll.group_hr_payroll_user">
+                    <group>
+                        <field name="l10n_ve_bank_name" placeholder="APELLIDO NOMBRE"/>
+                    </group>
+                    <field name="l10n_ve_account_ids" readonly="1">
+                        <list>
+                            <field name="acc_number"/>
+                            <field name="bank_id"/>
+                            <field name="l10n_ve_used_for"/>
+                        </list>
+                    </field>
+                    <div class="text-muted">
+                        Estas son las cuentas de la pestaña Personal &gt; Cuentas bancarias. Para
+                        agregar o cambiar una, hágalo allí, o corrija "Usada para" en
+                        Nómina &gt; Cuentas de pago.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Botón en la corrida -->
+    <record id="view_payroll_run_form_txt" model="ir.ui.view">
+        <field name="name">l10n.ve.payroll.run.form.txt</field>
+        <field name="model">l10n.ve.payroll.run</field>
+        <field name="inherit_id" ref="payroll_run_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_print_prenomina']" position="after">
+                <button name="action_generate_txt" type="object"
+                        string="Generar TXT para el banco" class="btn-primary"
+                        invisible="state != 'closed'"
+                        groups="hr_payroll.group_hr_payroll_manager"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

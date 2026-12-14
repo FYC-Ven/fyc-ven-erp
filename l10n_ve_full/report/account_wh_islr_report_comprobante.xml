@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="template_wh_islr">
+        <t t-call="web.html_container">
+            <div class="article">
+                <t t-foreach="data" t-as="d">
+                    <table style="width:100%">
+                        <tr>
+                            <td style="width:20%;">
+                                <img t-att-src="image_data_uri(d.company_id.logo)" style="width:300px; height:100px"/>
+                            </td>
+                            <td style="width:60%;text-align:center;">
+                                <p style="font-size:28px;color:black; text-align:center;">Comprobante de Retenci&#243;n de ISLR</p>
+                            </td>
+                            <td style="width:20%;text-align:center;">
+                                <p style="padding-left:10px;font-style:italic;text-align:left">
+                                    Nro. Comprobante: <span t-esc="d.number"/><br/>
+                                    Fecha: <span t-field="d.date_ret" t-options='{"format": "dd/MM/yyyy"}'/><br/>
+                                    Per&#237;odo Fiscal: <span t-esc="period"/>
+                                </p>
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" style="margin-top:10px">
+                        <tr>
+                            <td colspan="3" style="font-weight:bold;text-align:left;border-left:1px solid;border-top:1px solid;padding-right:10px;padding-left:10px">Nombre y Apellido o Raz&#243;n Social del Agente de Retenci&#243;n:</td>
+                            <td colspan="3" style="font-weight:bold;text-align:left;border-right:1px solid;border-top:1px solid;padding-right:10px;padding-left:10px">Registro de Identificaci&#243;n Fiscal del Agente de Retenci&#243;n:</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" style="font-size: 1em;font-style: italic;text-align:left;border-left:1px solid;padding-right:10px;padding-left:10px"><span t-esc="d.company_id.partner_id.name"/></td>
+                            <td colspan="3" style="font-size: 1em;font-style: italic;text-align:left;border-right:1px solid;padding-right:10px;padding-left:10px"><span t-esc="d.company_id.partner_id.rif"/></td>
+                        </tr>
+                        <tr>
+                            <td colspan="6" style="font-weight:bold;text-align:left;border-left:1px solid;border-right:1px solid;padding-right:10px;padding-left:10px">Direcci&#243;n Fiscal del Agente de Retenci&#243;n:</td>
+                        </tr>
+                        <tr>
+                            <td colspan="6" style="font-size: 1em;font-style: italic;text-align:left;border-left:1px solid;border-right:1px solid;border-bottom:1px solid;padding-right:10px;padding-left:10px">
+                                <span t-esc="model.get_direction(d.company_id.partner_id)"/></td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" style="font-weight:bold;text-align:left;border-left:1px solid;border-top:1px solid;padding-right:10px;padding-left:10px">Nombre y Apellido o Raz&#243;n Social del Sujeto Retenido:</td>
+                            <td colspan="3" style="font-weight:bold;text-align:left;border-right:1px solid;border-top:1px solid;padding-right:10px;padding-left:10px">Registro de Identificaci&#243;n Fiscal del Sujeto Retenido:</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" style="font-size: 1em;font-style: italic;text-align:left;border-left:1px solid;padding-right:10px;padding-left:10px"><span t-esc="d.partner_id.name"/></td>
+                            <td colspan="3" style="font-size: 1em;font-style: italic;text-align:left;border-right:1px solid;padding-right:10px;padding-left:10px"><span t-esc="document"/></td>
+                        </tr>
+                        <tr>
+                            <td colspan="6" style="font-weight:bold;text-align:left;border-left:1px solid;border-right:1px solid;padding-right:10px;padding-left:10px">Direcci&#243;n Fiscal del Sujeto Retenido:</td>
+                        </tr>
+                        <tr>
+                            <td colspan="6" style="font-size: 1em;font-style: italic;text-align:left;border-left:1px solid;border-right:1px solid;border-bottom:1px solid;padding-right:10px;padding-left:10px">
+                                <span t-esc="model.get_direction(d.partner_id)"/></td>
+                        </tr>
+                        <tr><td colspan="6" style="padding: 5px;"/></tr>
+                    </table>
+                    <br/>
+                    <table style="font-size:14px;" width="100%">
+                        <tr style="font-weight: bold;">
+                            <th style="width:10%;text-align:center;background-color:#CACACA;border:1px solid #000;padding:5px;">Fecha Factura</th>
+                            <th style="width:9%;text-align:center;background-color:#CACACA;border:1px solid #000;padding:5px;">N&#176; de Factura</th>
+                            <th style="width:9%;text-align:center;background-color:#CACACA;border:1px solid #000;padding:5px;">N&#176; Control</th>
+                            <th style="width:32%;text-align:center;background-color:#CACACA;border:1px solid #000;padding:5px;">Concepto de Retenci&#243;n</th>
+                            <th style="width:8%;text-align:center;background-color:#CACACA;border:1px solid #000;padding:5px;">Monto Total Factura</th>
+                            <th style="width:8%;text-align:center;background-color:#CACACA;border:1px solid #000;padding:5px;">Base Imponible</th>
+                            <th style="width:8%;text-align:center;background-color:#CACACA;border:1px solid #000;padding:5px;">% Aplicado</th>
+                            <th style="width:8%;text-align:center;background-color:#CACACA;border:1px solid #000;padding:5px;">Sustraendo</th>
+                            <th style="width:8%;text-align:center;background-color:#CACACA;border:1px solid #000;padding:5px;">ISLR Retenido</th>
+                        </tr>
+                        <tr t-foreach="d.concept_ids" t-as="inv">
+                            <td style="text-align:center;border:1px solid #000;">
+                                <span t-field="inv.invoice_id.invoice_date" t-options='{"format": "dd/MM/yyyy"}'/>
+                            </td>
+                            <td style="text-align:center;border:1px solid #000;"><span t-esc="inv.invoice_id.supplier_invoice_number"/></td>
+                            <td style="text-align:center;border:1px solid #000;"><span t-esc="inv.invoice_id.nro_ctrl"/></td>
+                            <td style="text-align:center;border:1px solid #000;"><span t-esc="inv.concept_id.display_name"/></td>
+                            <td style="text-align:center;border:1px solid #000;">
+                                <span t-esc="'{:,.2f}'.format(total_doc).replace(',', '@').replace('.', ',').replace('@', '.')"/>
+                            </td>
+                            <td style="text-align:center;border:1px solid #000;">
+                                <span t-esc="'{:,.2f}'.format(inv.base_amount).replace(',', '@').replace('.', ',').replace('@', '.')"/>
+                            </td>
+                            <td style="text-align:center;border:1px solid #000;"><span t-esc="inv.retencion_islr"/></td>
+                            <td style="text-align:center;border:1px solid #000;">
+                                <span t-esc="'{:,.2f}'.format(inv.subtract).replace(',', '@').replace('.', ',').replace('@', '.')"/>
+                            </td>
+                            <td style="text-align:center;border:1px solid #000;">
+                                <span t-esc="'{:,.2f}'.format(inv.amount).replace(',', '@').replace('.', ',').replace('@', '.')"/>
+                            </td>
+                        </tr>
+                        <tr><td colspan="9" style="padding: 5px;"/></tr>
+                        <tr>
+                            <td colspan="4" style="font-weight:bold;text-align:right;padding-right:5px"><b>Total General:</b></td>
+                            <td style="font-weight:bold;text-align:center;border-top:1px solid;border-left:1px solid;border-bottom:1px solid">
+                                <b><span t-esc="'{:,.2f}'.format(total_doc).replace(',', '@').replace('.', ',').replace('@', '.')"/></b>
+                            </td>
+                            <td colspan="3" style="border:1px solid"/>
+                            <td style="font-weight:bold;text-align:center;border-top:1px solid;border-left:1px solid;border-bottom:1px solid;border-right:1px solid">
+                                <b><span t-esc="'{:,.2f}'.format(d.amount_total_ret).replace(',', '@').replace('.', ',').replace('@', '.')"/></b>
+                            </td>
+                        </tr>
+                    </table>
+                    <br/>
+                    <style>
+                        hr {
+                            border-color: #000;
+                            width: 60%;
+                            margin-left: auto;
+                            margin-right: auto;
+                            margin-top: 10px;
+                            margin-bottom: 0px;
+                        }
+                    </style>
+                    <table style="width:100%;margin-top:10px;">
+                        <tr>
+                            <td style="width:50%;text-align:center;padding:0px;margin:0px;">
+                                <br/><br/><br/>
+                                <hr/>
+                                <b>Agente de Retenci&#243;n (Sello y Firma)</b>
+                            </td>
+                        </tr>
+                    </table>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <record id="paperformat_withholding_islr_report" model="report.paperformat">
+        <field name="name">ISLR Report</field>
+        <field name="orientation">Landscape</field>
+        <field name="header_line" eval="False"/>
+        <field name="margin_top">10</field>
+        <field name="margin_right">5</field>
+        <field name="margin_bottom">2</field>
+        <field name="margin_left">5</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_withholdong_islr_report" model="ir.actions.report">
+        <field name="name">Comprobante de ISLR</field>
+        <field name="model">account.wh.islr.doc</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_ve_full.template_wh_islr</field>
+        <field name="report_file">l10n_ve_full.template_wh_islr</field>
+        <field name="paperformat_id" ref="l10n_ve_full.paperformat_withholding_islr_report"/>
+        <field name="binding_model_id" ref="model_account_wh_islr_doc"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
