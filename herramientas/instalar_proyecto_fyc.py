@@ -284,16 +284,27 @@ def contactos_de_otro_pais(odoo):
                        domain=[["country_id", "!=", False], ["country_id", "!=", id_de_venezuela(odoo)]])
 
 
-def quitar_pais_de_fabrica(odoo):
-    """La compañía de fábrica nace en EE. UU. y Odoo instala solo los módulos del país de cada compañía:
-    hay que quitarle el país ANTES de instalar nada. El instalador le pone Venezuela después."""
+def _id_pais(valor):
+    """Many2one de la API: según la versión llega como [id, nombre] o como id."""
+    return valor[0] if isinstance(valor, (list, tuple)) else valor
+
+
+def poner_pais(odoo, venezuela):
+    """Odoo instala solos los módulos propios del país de cada compañía (p. ej. la nómina de EE. UU.), y la
+    compañía de fábrica acaba en EE. UU. durante la instalación: el 2026-12-15 eso trajo l10n_us. Por eso se le
+    pone el país justo antes de instalar cada módulo. venezuela=False la deja sin país."""
     companias = odoo.llamar("res.company", "search_read", domain=[], fields=["name", "country_id"])
-    venezuela = id_de_venezuela(odoo)
-    for compania in companias:
-        pais = compania["country_id"]
-        if len(companias) == 1 and pais and pais[0] != venezuela:
-            print("  «%s» estaba en %s: se le quita el país antes de instalar." % (compania["name"], pais[1]))
-            odoo.llamar("res.company", "write", ids=[compania["id"]], vals={"country_id": False})
+    if len(companias) != 1:
+        return
+    compania = companias[0]
+    actual = _id_pais(compania["country_id"])
+    destino = id_de_venezuela(odoo) if venezuela else False
+    print("  país de «%s»: %s" % (compania["name"], "Venezuela" if actual == id_de_venezuela(odoo)
+                                  else (compania["country_id"][1] if isinstance(compania["country_id"], (list, tuple))
+                                        else ("sin país" if not actual else "id %s" % actual))))
+    if actual != destino:
+        print("  se cambia a %s para instalar." % ("Venezuela" if venezuela else "«sin país»"))
+        odoo.llamar("res.company", "write", ids=[compania["id"]], vals={"country_id": destino})
 
 
 def clave_de_api():
@@ -351,11 +362,14 @@ def asegurar_modulos(odoo, permitir_demo):
         raise Fallo("Esta base ya tiene módulos de otro país (%s), con sus contactos y datos. No sirve como base "
                     "limpia: cree el proyecto de nuevo y ejecute este script sobre la base recién creada."
                     % ", ".join(ajenos))
-    if any(modulos[n]["state"] != "installed" for n in MODULOS):
-        quitar_pais_de_fabrica(odoo)
+    primero = True
     for nombre in MODULOS:
         if modulos[nombre]["state"] != "installed":
+            # El primero se instala sin país (Odoo carga entonces un plan genérico que el instalador reemplaza);
+            # los demás, con Venezuela, para que no se instale nada de otro país.
+            poner_pais(odoo, venezuela=not primero)
             instalar_modulo(odoo, nombre, [modulos[nombre]["id"]])
+            primero = False
     ajenos = modulos_de_otro_pais(odoo)
     if ajenos:
         raise Fallo("Se instalaron módulos de otro país: %s. Avise antes de seguir." % ", ".join(ajenos))
