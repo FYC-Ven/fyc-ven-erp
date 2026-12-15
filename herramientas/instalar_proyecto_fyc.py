@@ -34,6 +34,7 @@ import sys
 import tarfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -205,9 +206,14 @@ class SinRespuesta(Exception):
 
 class Odoo:
     def __init__(self, url, clave, base=None, tiempo=900):
-        url = url.rstrip("/")
-        if not url.startswith(("https://", "http://localhost", "http://127.0.0.1")):
+        partes = urllib.parse.urlsplit(url.strip())
+        if not (partes.scheme == "https" or (partes.scheme == "http" and partes.hostname in ("localhost", "127.0.0.1"))) \
+                or not partes.netloc:
             raise Fallo("La dirección debe empezar por https:// (por ejemplo https://fyc-ven-erp.odoo.com).")
+        # Solo importa el servidor: si se pegó la dirección de una pantalla (p. ej. .../odoo) se descarta lo demás.
+        url = "%s://%s" % (partes.scheme, partes.netloc)
+        if partes.path.strip("/"):
+            print("Aviso: uso solo %s (se descarta «%s»)." % (url, partes.path))
         self.url, self.clave, self.base, self.tiempo = url, clave, base, tiempo
 
     def llamar(self, modelo, metodo, ids=(), **kwargs):
