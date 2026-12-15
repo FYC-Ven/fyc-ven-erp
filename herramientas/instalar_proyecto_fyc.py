@@ -247,6 +247,19 @@ class Odoo:
         except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
             raise SinRespuesta(str(error))
 
+    def comprobar_version(self):
+        """Los módulos son de Odoo 19. En otra versión nada de esto sirve (otra API, otro formato de claves)."""
+        try:
+            with urllib.request.urlopen(self.url + "/web/version", timeout=60) as respuesta:
+                version = json.loads(respuesta.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError) as error:
+            raise Fallo("No pude consultar la versión de Odoo en %s (%s). Revise la dirección." % (self.url, error))
+        mayor = (version.get("version_info") or [None])[0]
+        if mayor != 19:
+            raise Fallo("Ese servidor corre Odoo %s y los módulos son para Odoo 19. Cree el proyecto de nuevo "
+                        "eligiendo la versión 19.0." % (version.get("version") or mayor))
+        print("Odoo %s: correcto." % version.get("version"))
+
     def modulos(self):
         filas = self.llamar("ir.module.module", "search_read",
                             domain=[["name", "in", list(MODULOS) + ["base"]]], fields=["name", "state", "demo"])
@@ -397,6 +410,7 @@ def imprimir_evaluacion(diag):
 
 def instalar(args):
     odoo = Odoo(args.url, clave_de_api(), args.base)
+    odoo.comprobar_version()
     asegurar_modulos(odoo, args.permitir_demo)
     diag = odoo.llamar("fyc.instalador", "diagnostico")
     print("\nCompañías antes de instalar: %s" % (", ".join(c["nombre"] for c in diag["companias"]) or "ninguna"))
@@ -415,6 +429,7 @@ def instalar(args):
 
 def verificar(args):
     odoo = Odoo(args.url, clave_de_api(), args.base)
+    odoo.comprobar_version()
     return 0 if imprimir_evaluacion(diagnostico_completo(odoo)) else 1
 
 
