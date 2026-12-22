@@ -40,8 +40,7 @@ for c in env['res.company'].sudo().search([]):
     for f in cuentas_de('res.company'):
         v = c[f.name]
         print("   %-8s %-52s %s" % ("OK" if v else "VACÍO", f.name, ("%s %s [%s]" % (v.code, v.name[:30], v.account_type)) if v else ""))
-        if not v:
-
+    print("\n-- 1b) Diarios por defecto de la compañía (diferidos, etc.)")
     for f in Campos.search([('model', '=', 'res.company'), ('ttype', '=', 'many2one'), ('relation', '=', 'account.journal')], order='name'):
         v = c[f.name]
         print("   %-8s %-52s %s" % ("OK" if v else "VACÍO", f.name, v.code if v else ""))
