@@ -1,10 +1,13 @@
 from datetime import datetime
+from math import isclose
 
 from dateutil import relativedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import DEFAULT_SERVER_DATE_FORMAT
+
+from .res_currency_rate import _fmt
 
 _DATETIME_FORMAT = "%Y-%m-%d"
 
@@ -248,8 +251,87 @@ class AccountMove(models.Model):
         self.people_type_individual1 = self.partner_id.people_type_individual
         self.company_type1 = self.partner_id.company_type
 
+    def _ve_rate_at(self, date):
+        """Unidades de la divisa por 1 de la moneda de la compañía, a esa fecha (como la calcula Odoo)."""
+        self.ensure_one()
+        return self.env["res.currency"]._get_conversion_rate(
+            from_currency=self.company_currency_id, to_currency=self.currency_id,
+            company=self.company_id, date=date)
+
+    def _ve_rate_info(self):
+        """Datos de la tasa con la que se va a confirmar una factura en divisa."""
+        self.ensure_one()
+        today = fields.Date.context_today(self)
+        date = self.invoice_date or today
+        used = self.invoice_currency_rate
+        if not self.invoice_date:
+            # al confirmar, Odoo pone la fecha de hoy y recalcula la tasa, salvo que se haya cambiado a mano
+            created = self.create_date.date() if self.create_date else today
+            if isclose(used, self._ve_rate_at(created), rel_tol=1e-9):
+                used = self._ve_rate_at(today)
+
+        Rate = self.env["res.currency.rate"]
+        domain = [("currency_id", "=", self.currency_id.id), ("company_id", "in", [False, self.company_id.root_id.id])]
+        rate = Rate.search(domain + [("name", "<=", date)], order="company_id, name desc", limit=1)
+        later = False
+        if not rate:
+            rate = Rate.search(domain, order="company_id, name asc", limit=1)
+            later = bool(rate)
+
+        code = self.currency_id.name
+        company_code = self.company_currency_id.symbol
+        warnings = []
+        if not rate:
+            warnings.append(_("No hay ninguna tasa registrada para %s.", code))
+        elif later:
+            warnings.append(_("No hay tasa de esa fecha ni anterior: se usa una posterior."))
+        elif rate.name < date:
+            warnings.append(_("La última tasa no es del día de la factura: tiene %s día(s) de atraso.",
+                              (date - rate.name).days))
+        registered = self._ve_rate_at(date)
+        if rate and used and registered and not isclose(used, registered, rel_tol=1e-6):
+            warnings.append(_(
+                "La tasa de esta factura no es la registrada (%(rate)s %(currency)s): se cambió a mano o la tasa se "
+                "actualizó después de cargarla.", rate=_fmt(1 / registered), currency=company_code))
+
+        total = self.amount_total
+        return {
+            "move_id": self.id,
+            "rate_text": "1 %s = %s %s" % (code, _fmt(1 / used), company_code) if used else "-",
+            "rate_date": rate.name if rate else False,
+            "updated_on": rate.write_date if rate else False,
+            "updated_by": rate.sudo().write_uid.name if rate else False,
+            "document_date": date,
+            "total_text": "%s %s = %s %s" % (
+                _fmt(round(total, 2))[:-2], code, _fmt(round(total / used, 2))[:-2], company_code) if used else "-",
+            "warning": "\n".join(warnings) or False,
+        }
+
+    def _ve_rate_confirmation(self):
+        """Ventana que dice de cuándo es la tasa antes de confirmar una factura en divisa. Solo al confirmar
+        desde la pantalla: Odoo marca ese botón con disable_abnormal_invoice_detection=False."""
+        context = self.env.context
+        if context.get("ve_rate_checked") or context.get("disable_abnormal_invoice_detection", True) or len(self) != 1:
+            return False
+        if (self.state != "draft" or not self.is_invoice(include_receipts=True)
+                or self.currency_id == self.company_currency_id):
+            return False
+        wizard = self.env["l10n_ve.rate.confirm"].create(self._ve_rate_info())
+        return {
+            "name": _("Tasa de cambio"),
+            "type": "ir.actions.act_window",
+            "res_model": wizard._name,
+            "res_id": wizard.id,
+            "view_mode": "form",
+            "views": [(False, "form")],
+            "target": "new",
+        }
+
     def action_post(self):
-        """OVERRIDE: dispara la retención de IVA y de ISLR al confirmar la factura, cuando aplica."""
+        """OVERRIDE: avisa de la tasa en facturas en divisa y dispara la retención de IVA y de ISLR al confirmar."""
+        confirmation = self._ve_rate_confirmation()
+        if confirmation:
+            return confirmation
         res = super().action_post()
         for move in self:
             for line in move.invoice_line_ids:

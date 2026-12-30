@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rate_confirm_form" model="ir.ui.view">
+        <field name="name">l10n_ve.rate.confirm.form</field>
+        <field name="model">l10n_ve.rate.confirm</field>
+        <field name="arch" type="xml">
+            <form string="Tasa de cambio">
+                <div class="alert alert-warning" role="alert" invisible="not warning">
+                    <field name="warning" nolabel="1"/>
+                </div>
+                <group>
+                    <field name="rate_text" class="fw-bold"/>
+                    <field name="rate_date"/>
+                    <field name="updated_on"/>
+                    <field name="updated_by"/>
+                    <field name="document_date"/>
+                    <field name="total_text"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" string="Confirmar factura" type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancelar" special="cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

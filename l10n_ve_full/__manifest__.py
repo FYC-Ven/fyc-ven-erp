@@ -9,7 +9,7 @@
     """,
     "author": "Claude",
     "category": "Localization",
-    "version": "19.0.2.5.2",
+    "version": "19.0.2.6.0",
     "depends": [
         "base",
         "base_vat",
@@ -40,6 +40,7 @@
         "views/account_journal.xml",
         "views/res_config_settings.xml",
         "wizard/wizard_nro_ctrl_view.xml",
+        "wizard/account_move_rate_confirm.xml",
         "views/account_move.xml",
         "views/account_payment.xml",
         "data/account_wh_iva_sequence.xml",

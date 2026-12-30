@@ -2,6 +2,10 @@
 
 Empieza en la 19.0.2.2.2. Lo anterior está en el historial de git (`git log -- l10n_ve_full`).
 
+## 19.0.2.6.0 (2026-12-30)
+- Al confirmar una factura en divisa (cliente, proveedor y notas) se abre una ventana con la tasa que se usará, la
+  fecha de la última tasa, cuándo y quién la actualizó, y un aviso si no es del día de la factura.
+
 ## 19.0.2.5.2 (2026-12-30)
 - Factura preimpresa: los acentos y la ñ salían mal en el PDF (`DirecciÃ³n`) porque no se declaraba la codificación.
 
