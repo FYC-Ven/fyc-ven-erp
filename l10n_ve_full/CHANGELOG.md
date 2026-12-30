@@ -2,6 +2,9 @@
 
 Empieza en la 19.0.2.2.2. Lo anterior está en el historial de git (`git log -- l10n_ve_full`).
 
+## 19.0.2.5.2 (2026-12-30)
+- Factura preimpresa: los acentos y la ñ salían mal en el PDF (`DirecciÃ³n`) porque no se declaraba la codificación.
+
 ## 19.0.2.5.1 (2026-12-30)
 - Retención de ISLR en un solo paso: «Confirmar» asigna el número, genera el asiento y la deja Realizada (se quita
   el botón «Realizar»). El número de comprobante ya no se puede editar después.

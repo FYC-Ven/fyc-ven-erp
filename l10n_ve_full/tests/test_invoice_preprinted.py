@@ -79,6 +79,10 @@ class TestInvoicePreprinted(TransactionCase):
             "l10n_ve_full.report_invoice_preprinted", invoice.ids)
         text = html if isinstance(html, str) else html.decode()
         self.assertIn("Cliente de prueba", text)
+        # Lo que recibe wkhtmltopdf debe declarar la codificacion, o salen mal los acentos y la enie
+        report = self.env.ref("l10n_ve_full.action_report_invoice_preprinted")
+        body = str(report._prepare_html(html, report_model="account.move")[0][0])
+        self.assertIn('charset="utf-8"', body[:1024])
 
     def test_only_customer_invoices_can_be_printed_on_the_form(self):
         report = self.env["report.l10n_ve_full.report_invoice_preprinted"]
