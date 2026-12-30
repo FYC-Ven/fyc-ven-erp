@@ -2,6 +2,12 @@
 
 Empieza en la 19.0.2.2.2. Lo anterior está en el historial de git (`git log -- l10n_ve_full`).
 
+## 19.0.2.4.2 (2026-12-30)
+- Retención de IVA de proveedores: un solo correlativo para facturas, notas de débito y de crédito (las notas de
+  débito usaban otra secuencia y podían repetir un número), con año y mes de la fecha contable y sin huecos.
+  La secuencia que sobra queda archivada.
+- El número de comprobante de un cliente debe tener 14 dígitos para poder confirmar.
+
 ## 19.0.2.4.1 (2026-12-30)
 - El campo «Descripción» de la retención de IVA pasa a ser «N° de Factura» y muestra el número de la factura retenida
   (el del proveedor en compras), para poder ubicarla buscando por ese número. Antes decía «IVA WH ... - ORIGIN ...».

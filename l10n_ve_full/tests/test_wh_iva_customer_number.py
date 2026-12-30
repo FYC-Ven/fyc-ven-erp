@@ -30,3 +30,17 @@ class TestWhIvaCustomerNumber(TransactionCase):
                 {"partner_id": partner.id, "control_number": number})
             with self.assertRaises(UserError, msg="número %r" % number):
                 wizard.generate_retention_iva()
+
+    def test_customer_number_needs_14_digits(self):
+        Voucher = self.env["account.wh.iva"]
+        for number in ("2026", "2026120004462", "202612000446270", "2026-12-00044627", "2026120004462A"):
+            with self.assertRaises(UserError, msg=number):
+                Voucher._validate_customer_number(number)
+        self.assertEqual(Voucher._validate_customer_number(" 20261200044627 "), "20261200044627")
+
+    def test_supplier_number_uses_year_and_month_of_the_accounting_date(self):
+        first = self.env["account.wh.iva"].new({"type": "in_invoice", "date_ret": "2025-12-15"})._supplier_number()
+        second = self.env["account.wh.iva"].new({"type": "in_debit", "date_ret": "2025-12-20"})._supplier_number()
+        self.assertEqual((len(first), first[:6], second[:6]), (14, "202512", "202512"))
+        self.assertEqual(int(second[6:]), int(first[6:]) + 1, "facturas y notas de débito comparten correlativo")
+

@@ -34,9 +34,7 @@ class AccountWhIvaRecordRetention(models.TransientModel):
                     invoice.wh_iva_id.number = self.control_number
 
     def generate_retention_iva(self):
-        if not (self.control_number or "").strip():
-            raise UserError(
-                "Escriba el «Número de Comprobante» de la retención que entregó el cliente.")
+        self.control_number = self.env["account.wh.iva"]._validate_customer_number(self.control_number)
         return self._generate_retention()
 
     def generate_retention_supplier(self):

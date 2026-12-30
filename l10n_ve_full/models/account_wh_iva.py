@@ -1,7 +1,12 @@
+import re
 import time
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+
+CUSTOMER_TYPES = ("out_invoice", "out_refund", "out_debit")
+SUPPLIER_TYPES = ("in_invoice", "in_refund", "in_debit")
+SUPPLIER_SEQUENCE = "purchase.account.wh.iva.sequence"
 
 
 class AccountWhIva(models.Model):
@@ -219,15 +224,27 @@ class AccountWhIva(models.Model):
     def cancel_check(self):
         return bool(self._check_tax_iva_lines())
 
+    @api.model
+    def _validate_customer_number(self, number):
+        """El comprobante de retención de un cliente lo emite el cliente: su número no se genera aquí,
+        hay que escribirlo, con los 14 dígitos (año, mes y 8 de correlativo). Devuelve el número limpio."""
+        number = (number or "").strip()
+        if not number:
+            raise UserError(
+                "Escriba el «Número de Comprobante» de la retención que entregó el cliente "
+                "antes de confirmar.")
+        if not re.fullmatch(r"[0-9]{14}", number):
+            raise UserError(
+                "El «Número de Comprobante» del cliente debe tener 14 dígitos (año, mes y 8 de correlativo), "
+                "sin guiones ni espacios. Se escribió «%s»." % number)
+        return number
+
     def _check_customer_number(self):
-        """El comprobante de retención de un cliente lo emite el cliente: su número no se genera
-        aquí, hay que escribirlo. Sin él, el asiento y el libro de compras/ventas salen incompletos."""
         for retention in self:
-            if retention.type in ("out_invoice", "out_refund", "out_debit") and not (
-                    retention.number or "").strip():
-                raise UserError(
-                    "Escriba el «Número de Comprobante» de la retención que entregó el cliente "
-                    "antes de confirmar.")
+            if retention.type in CUSTOMER_TYPES:
+                number = self._validate_customer_number(retention.number)
+                if number != retention.number:
+                    retention.number = number
 
     def confirm_check(self):
         """Valida y confirma el comprobante de retención, generando su asiento contable."""
@@ -238,43 +255,32 @@ class AccountWhIva(models.Model):
         self.check_wh_taxes()
         self.write_wh_invoices()
 
-        # el número respaldado solo se reutiliza para la misma factura del mismo proveedor y compañía:
-        # dos proveedores pueden tener facturas con el mismo número
-        existing = self.name and self.env["account.wh.iva"].search(
-            [("name", "=", self.name), ("partner_id", "=", self.partner_id.id),
-             ("company_id", "=", self.company_id.id), ("number_2", "!=", False)], limit=1)
-        if not existing:
-            if self.type in ("in_invoice", "in_refund"):
-                self.number = self._update_ret_number()
-                self.number_2 = self.number
-        elif self.type in ("in_invoice", "in_refund"):
-            self.number = existing.number_2
+        # el número de un proveedor se asigna antes del asiento, que lo lleva en su referencia
+        if self.type in SUPPLIER_TYPES:
+            number = self._supplier_number()
+            self.write({"number": number, "number_2": number})
 
         self.action_move_create()
-        if self.type in ("in_invoice", "in_refund", "in_debit") and not self.number:
-            self.number = self._get_sequence_code()
-            self.write({"number": self.number})
-
         self.write({"state": "done"})
-        self.wh_lines[0].invoice_id.write({"wh_iva": True, "iva_number_asignado": self.number})
+        self.wh_lines.invoice_id.write({"wh_iva": True, "iva_number_asignado": self.number})
         return True
 
-    def _get_sequence_code(self):
-        """Genera el número de comprobante, usando la secuencia 'account.wh.iva.in_invoice'."""
-        self.wh_lines.invoice_id.ensure_one()
-        if self.wh_lines[0].invoice_id.iva_number_asignado:
-            return self.wh_lines[0].invoice_id.iva_number_asignado
-        ir_sequence = self.env["ir.sequence"].with_company(self.company_id)
-        self.number = ir_sequence.next_by_code("account.wh.iva.in_invoice")
-        return self.number
-
-    def _update_ret_number(self):
-        local_number = self.env["ir.sequence"].next_by_code("purchase.account.wh.iva.sequence")
-        if local_number and self.date_ret:
-            account_month = str(self.date_ret.month).zfill(2)
-            if account_month != local_number[4:6]:
-                local_number = local_number[:4] + account_month + local_number[6:]
-        return local_number
+    def _supplier_number(self):
+        """Número del comprobante de un proveedor. Facturas, notas de débito y de crédito comparten un
+        solo correlativo, con el año y el mes de la fecha contable. Si el comprobante o su factura ya
+        tuvieron número (se canceló y se rehace) se reutiliza, salvo que otro vigente lo esté usando."""
+        self.ensure_one()
+        for number in [self.number_2] + self.wh_lines.invoice_id.mapped("iva_number_asignado"):
+            if number and not self.sudo().search_count(
+                    [("id", "!=", self.id), ("number", "=", number),
+                     ("type", "in", SUPPLIER_TYPES), ("state", "!=", "cancel")]):
+                return number
+        date = fields.Date.to_string(self.date_ret or fields.Date.context_today(self))
+        number = self.env["ir.sequence"].with_company(self.company_id).with_context(
+            ir_sequence_date=date).next_by_code(SUPPLIER_SEQUENCE, sequence_date=date)
+        if not number:
+            raise UserError("Falta la secuencia del comprobante de retención de IVA de proveedores.")
+        return number
 
     def check_wh_lines(self):
         for retention in self:
@@ -297,7 +303,7 @@ class AccountWhIva(models.Model):
             retention.clear_wh_lines()
         return super().unlink()
 
-    number_2 = fields.Char("Número respaldo")
+    number_2 = fields.Char("Número respaldo", copy=False)
     name = fields.Char(
         string="N° de Factura", compute="_compute_name", store=True, readonly=False, tracking=True,
         help="Número de la factura objeto de la retención",

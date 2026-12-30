@@ -45,7 +45,7 @@
                             <field name="account_id" readonly="1" force_save="1" options="{'no_open': True, 'no_quick_create': True, 'no_create_edit': True}"/>
                             <field name="name" readonly="state in ('done', 'cancel')"/>
                             <field name="period_id" readonly="state in ('done', 'cancel')"/>
-                            <field name="number" required="type in ('out_invoice', 'out_refund', 'out_debit')" readonly="state in ('done', 'cancel')" force_save="1"/>
+                            <field name="number" placeholder="14 dígitos: año, mes y 8 de correlativo" required="type in ('out_invoice', 'out_refund', 'out_debit')" readonly="state in ('done', 'cancel')" force_save="1"/>
                             <field name="date" readonly="type == 'out_invoice'" required="type in ('in_invoice', 'in_refund')"/>
                         </group>
                     </group>
