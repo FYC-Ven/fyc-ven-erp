@@ -5,6 +5,10 @@
         <field name="model">account.wh.islr.doc</field>
         <field name="arch" type="xml">
             <search string="Búsqueda de Retención de ISLR">
+                <field name="invoice_number"/>
+                <field name="number"/>
+                <field name="name"/>
+                <field name="partner_id"/>
                 <filter name="draft" string="Borrador" domain="[('state', '=', 'draft')]"/>
                 <filter name="confirmed" string="Confirmado" domain="[('state', '=', 'confirmed')]"/>
                 <filter name="done" string="Realizado" domain="[('state', '=', 'done')]"/>
@@ -23,9 +27,11 @@
         <field name="model">account.wh.islr.doc</field>
         <field name="arch" type="xml">
             <list string="Retención de ISLR del Cliente" create="false">
+                <field name="invoice_number"/>
+                <field name="number"/>
                 <field name="partner_id"/>
                 <field name="date_ret"/>
-                <field name="name"/>
+                <field name="name" optional="show"/>
                 <field name="amount_total_ret"/>
                 <field name="currency_id"/>
                 <field name="company_id" groups="base.group_multi_company" optional="show"/>
@@ -58,8 +64,9 @@
                         </group>
                         <group>
                             <field name="account_id"/>
-                            <field name="name" required="1" placeholder="Por ejemplo, número de comprobante entregado por el cliente..."/>
-                            <field name="number" required="type in ('out_invoice', 'out_refund')" readonly="type not in ('out_invoice', 'out_refund')"/>
+                            <field name="name" readonly="1" force_save="1"/>
+                            <field name="invoice_number"/>
+                            <field name="number" placeholder="14 dígitos: año, mes y 8 de correlativo" required="type in ('out_invoice', 'out_refund')" readonly="type not in ('out_invoice', 'out_refund')"/>
                             <field name="date_uid" required="1"/>
                             <field name="automatic_income_wh" invisible="1"/>
                         </group>
@@ -113,7 +120,9 @@
         <field name="model">account.wh.islr.doc</field>
         <field name="arch" type="xml">
             <list string="Retención de ISLR al Proveedor" create="false">
-                <field name="name"/>
+                <field name="invoice_number"/>
+                <field name="number"/>
+                <field name="name" optional="show"/>
                 <field name="partner_id"/>
                 <field name="date_ret"/>
                 <field name="amount_total_ret"/>
@@ -148,9 +157,9 @@
                         </group>
                         <group>
                             <field name="account_id"/>
-                            <field name="number" required="type in ('out_invoice', 'out_refund')" readonly="type not in ('out_invoice', 'out_refund')"/>
+                            <field name="number" placeholder="14 dígitos: año, mes y 8 de correlativo" required="type in ('out_invoice', 'out_refund')" readonly="type not in ('out_invoice', 'out_refund')"/>
                             <field name="date_uid" required="1"/>
-                            <field name="desc"/>
+                            <field name="invoice_number"/>
                             <field name="automatic_income_wh" invisible="1"/>
                         </group>
                     </group>
@@ -242,7 +251,7 @@
         <field name="res_model">account.wh.islr.doc</field>
         <field name="binding_view_types">form</field>
         <field name="view_mode">list,form</field>
-        <field name="domain">[('type', '=', 'out_invoice')]</field>
+        <field name="domain">[('type', 'in', ('out_invoice', 'out_refund'))]</field>
         <field name="context">{'default_type': 'out_invoice'}</field>
         <field name="search_view_id" ref="view_wh_islr_filter_customer"/>
         <field name="help">Con la Retención de ISLR de clientes puede crear y administrar la retención de documentos emitidos a sus clientes.</field>
@@ -266,8 +275,9 @@
         <field name="res_model">account.wh.islr.doc</field>
         <field name="binding_view_types">form</field>
         <field name="view_mode">list,form</field>
-        <field name="domain">[('type', '=', 'in_invoice')]</field>
+        <field name="domain">[('type', 'in', ('in_invoice', 'in_refund'))]</field>
         <field name="context">{'default_type': 'in_invoice'}</field>
+        <field name="search_view_id" ref="view_wh_islr_filter_customer"/>
         <field name="help">Con la retención de ISLR de proveedores puede gestionar la retención de documentos recibidos de sus proveedores.</field>
     </record>
     <record model="ir.actions.act_window.view" id="action_wh_islr_tree">

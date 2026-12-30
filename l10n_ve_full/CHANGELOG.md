@@ -2,6 +2,14 @@
 
 Empieza en la 19.0.2.2.2. Lo anterior está en el historial de git (`git log -- l10n_ve_full`).
 
+## 19.0.2.5.0 (2026-12-30)
+- Retención de ISLR con los criterios de la de IVA: campo «N° de Factura» (se puede buscar), correlativo de
+  proveedores con año y mes de la fecha contable y sin huecos, y 14 digitos obligatorios en el comprobante del cliente.
+- «Número de Comprobante» es ahora el del comprobante (antes la referencia interna RE/ISLR, que pasa a llamarse
+  «Referencia interna»; la de clientes usa su propia secuencia).
+- Las notas de crédito ya aparecen en los menús. Cada factura de un comprobante guarda su propio asiento (antes
+  todas quedaban con el de la última y al cancelar no se anulaban los demás).
+
 ## 19.0.2.4.2 (2026-12-30)
 - Retención de IVA de proveedores: un solo correlativo para facturas, notas de débito y de crédito (las notas de
   débito usaban otra secuencia y podían repetir un número), con año y mes de la fecha contable y sin huecos.

@@ -9,7 +9,7 @@
     """,
     "author": "Claude",
     "category": "Localization",
-    "version": "19.0.2.4.2",
+    "version": "19.0.2.5.0",
     "depends": [
         "base",
         "base_vat",

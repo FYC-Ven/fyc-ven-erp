@@ -14,6 +14,8 @@
         <record id="sequence_withholding_islr_doc_in_invoice" model="ir.sequence">
             <field name="name">Secuencia retención ISLR proveedor</field>
             <field name="code">account.wh.islr.doc.in_invoice</field>
+            <field name="prefix">%(year)s%(month)s</field>
+            <field name="implementation">no_gap</field>
             <field eval="1" name="number_next"/>
             <field eval="1" name="number_increment"/>
             <field eval="False" name="use_date_range"/>

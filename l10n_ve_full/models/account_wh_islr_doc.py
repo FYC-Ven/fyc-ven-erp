@@ -3,6 +3,8 @@ import time
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .account_wh_iva import CUSTOMER_TYPES, SUPPLIER_TYPES
+
 
 class AccountWhIslrDoc(models.Model):
     _name = "account.wh.islr.doc"
@@ -11,10 +13,11 @@ class AccountWhIslrDoc(models.Model):
     _description = "Documento de Retención de ISLR"
     _check_company_auto = True
 
+    @api.depends("number", "state", "name", "invoice_number")
     def _compute_display_name(self):
         for doc in self:
             if doc.number and doc.state == "done":
-                doc.display_name = "%s (%s)" % (doc.number, doc.name)
+                doc.display_name = "%s (%s)" % (doc.number, doc.invoice_number or doc.name)
             else:
                 doc.display_name = doc.name
 
@@ -41,8 +44,12 @@ class AccountWhIslrDoc(models.Model):
         return journal
 
     desc = fields.Char(string="Descripción")
-    name = fields.Char(string="Número de Comprobante", required=True)
-    number = fields.Char(string="Número de Retención")
+    name = fields.Char(string="Referencia interna", required=True, default="/", copy=False)
+    number = fields.Char(string="Número de Comprobante", copy=False, tracking=True)
+    invoice_number = fields.Char(
+        string="N° de Factura", compute="_compute_invoice_number", store=True,
+        help="Números de las facturas objeto de la retención",
+    )
     number_comprobante = fields.Char(string="Número de Comprobante de Retención", tracking=True)
     type = fields.Selection(
         [
@@ -79,6 +86,32 @@ class AccountWhIslrDoc(models.Model):
     user_id = fields.Many2one("res.users", string="Responsable", default=lambda self: self.env.user)
     automatic_income_wh = fields.Boolean(string="Retención Automática de Ingresos")
 
+    def _invoice_numbers(self):
+        """Números de las facturas retenidas: el del proveedor en compras, el nuestro en ventas."""
+        self.ensure_one()
+        numbers = []
+        for invoice in self.invoice_ids.invoice_id:
+            number = invoice.is_purchase_document() and invoice.supplier_invoice_number or invoice.name
+            if number and number != "/" and number not in numbers:
+                numbers.append(number)
+        return numbers
+
+    @api.depends("invoice_ids.invoice_id.name", "invoice_ids.invoice_id.supplier_invoice_number",
+                 "invoice_ids.invoice_id.move_type")
+    def _compute_invoice_number(self):
+        for doc in self:
+            numbers = ", ".join(doc._invoice_numbers())
+            # al cancelar se quitan las facturas: el comprobante cancelado conserva su número
+            doc.invoice_number = numbers or (doc.state == "cancel" and doc.invoice_number)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("name", "/") == "/":
+                doc_type = vals.get("type") or self._get_type()
+                vals["name"] = self.with_context(default_type=doc_type).retencion_seq_get() or "/"
+        return super().create(vals_list)
+
     @api.depends("concept_ids.amount")
     def _compute_amount_total(self):
         for doc in self:
@@ -96,12 +129,9 @@ class AccountWhIslrDoc(models.Model):
                 raise UserError("El socio debe ser un agente de retención de ISLR.")
 
     def retencion_seq_get(self):
-        local_number = self.env["ir.sequence"].next_by_code("account.wh.islr.doc")
-        if local_number and self.date_ret:
-            account_month = str(self.date_ret.month).zfill(2)
-            if account_month != local_number[4:6]:
-                local_number = local_number[:4] + account_month + local_number[6:]
-        return local_number
+        """Referencia interna del documento: clientes y proveedores usan secuencias distintas."""
+        code = "account.wh.islr.doc.out_invoice" if self._get_type() in CUSTOMER_TYPES else "account.wh.islr.doc"
+        return self.env["ir.sequence"].next_by_code(code)
 
     @api.model
     def compute_amount_wh(self, doc):
@@ -114,6 +144,10 @@ class AccountWhIslrDoc(models.Model):
     def action_done(self):
         """Asigna el número del comprobante, genera el asiento contable, y marca el documento como Realizado."""
         for doc in self:
+            if doc.type in CUSTOMER_TYPES:
+                number = self.env["account.wh.iva"]._validate_customer_number(doc.number)
+                if number != doc.number:
+                    doc.number = number
             doc.action_number()
             doc.action_move_create()
             doc.write({"state": "done"})
@@ -156,22 +190,29 @@ class AccountWhIslrDoc(models.Model):
             doc.write({"state": "confirmed", "automatic_income_wh": doc.company_id.automatic_income_wh})
         return True
 
-    def _get_sequence_code(self):
-        self.invoice_ids.invoice_id.ensure_one()
-        if self.invoice_ids[0].invoice_id.islr_number_asignado:
-            return self.invoice_ids[0].invoice_id.islr_number_asignado
-        ir_sequence = self.env["ir.sequence"].with_company(self.company_id)
-        return ir_sequence.next_by_code("account.wh.islr.doc.in_invoice")
+    def _supplier_number(self):
+        """Número del comprobante de un proveedor: un solo correlativo, con el año y el mes de la fecha
+        contable. Si el documento o su factura ya tuvieron número (se canceló y se rehace) se reutiliza,
+        salvo que otro vigente lo esté usando."""
+        self.ensure_one()
+        for number in [self.number] + self.invoice_ids.invoice_id.mapped("islr_number_asignado"):
+            if number and not self.sudo().search_count(
+                    [("id", "!=", self.id), ("number", "=", number),
+                     ("type", "in", SUPPLIER_TYPES), ("state", "!=", "cancel")]):
+                return number
+        date = fields.Date.to_string(self.date_ret or self.date_uid or fields.Date.context_today(self))
+        return self.env["ir.sequence"].with_company(self.company_id).with_context(
+            ir_sequence_date=date).next_by_code("account.wh.islr.doc.in_invoice", sequence_date=date)
 
     def action_number(self):
-        """Genera el número de comprobante para retenciones de proveedor, si aún no lo tiene."""
+        """Asigna el número de comprobante a las retenciones de proveedor."""
         for doc in self:
-            if doc.type in ("in_invoice", "in_refund") and not doc.number:
-                number = doc._get_sequence_code()
+            if doc.type in SUPPLIER_TYPES:
+                number = doc._supplier_number()
                 if not number:
                     raise UserError("Falta configuración: sin secuencia configurada para la retención de ISLR de proveedores.")
                 doc.write({"number": number})
-                doc.invoice_ids[0].invoice_id.write({"islr_number_asignado": number})
+                doc.invoice_ids.invoice_id.write({"islr_number_asignado": number})
         return True
 
     def action_cancel(self):
@@ -205,7 +246,6 @@ class AccountWhIslrDoc(models.Model):
             elif not doc.date_ret:
                 doc.date_ret = fields.Date.context_today(doc)
 
-            ret_move = False
             for line in doc.invoice_ids:
                 if doc.type in ("in_invoice", "in_refund"):
                     name = "COMP. RET. ISLR %s Doc. %s" % (doc.name, line.invoice_id.supplier_invoice_number or "")
@@ -214,14 +254,13 @@ class AccountWhIslrDoc(models.Model):
                 ret_move = line.invoice_id.ret_and_reconcile(
                     sum(line.iwdl_ids.mapped("amount")), doc.account_id, doc.journal_id.id, False, False, doc.date_ret, name, line.iwdl_ids, "wh_islr"
                 )
+                line.write({"move_id": ret_move.id})
 
             for line in doc.concept_ids:
                 line.xml_ids.write({"date_ret": doc.date_ret})
 
             if not doc.invoice_ids:
                 raise UserError("Advertencia: recuerde seleccionar las facturas a retener.")
-            if ret_move:
-                doc.invoice_ids.write({"move_id": ret_move.id})
         return True
 
     def unlink(self):
