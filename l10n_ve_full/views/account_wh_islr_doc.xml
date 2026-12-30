@@ -46,11 +46,10 @@
         <field name="arch" type="xml">
             <form string="Retención de ISLR del Cliente">
                 <header>
-                    <button name="action_confirm" string="Confirmar" invisible="state != 'draft'" type="object" class="oe_highlight"/>
-                    <button name="action_done" string="Realizar" invisible="state != 'confirmed'" type="object" confirm="Verifique los datos antes de realizar esta operación"/>
+                    <button name="action_confirm" string="Confirmar" invisible="state not in ('draft', 'confirmed')" type="object" class="oe_highlight"/>
                     <button name="action_cancel" string="Cancelar" invisible="state not in ('draft', 'confirmed', 'done')" type="object"/>
                     <button name="action_cancel_draft" string="Cambiar a Borrador" invisible="state != 'cancel'" type="object"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
                 </header>
                 <sheet>
                     <group>
@@ -66,7 +65,7 @@
                             <field name="account_id"/>
                             <field name="name" readonly="1" force_save="1"/>
                             <field name="invoice_number"/>
-                            <field name="number" placeholder="14 dígitos: año, mes y 8 de correlativo" required="type in ('out_invoice', 'out_refund')" readonly="type not in ('out_invoice', 'out_refund')"/>
+                            <field name="number" placeholder="14 dígitos: año, mes y 8 de correlativo" required="type in ('out_invoice', 'out_refund')" readonly="type not in ('out_invoice', 'out_refund') or state in ('done', 'cancel')"/>
                             <field name="date_uid" required="1"/>
                             <field name="automatic_income_wh" invisible="1"/>
                         </group>
@@ -139,11 +138,10 @@
         <field name="arch" type="xml">
             <form string="Retención de ISLR al Proveedor">
                 <header>
-                    <button name="action_confirm" string="Confirmar" invisible="state != 'draft'" type="object" class="oe_highlight"/>
-                    <button name="action_done" string="Realizar" invisible="state != 'confirmed'" type="object" confirm="Verifique los datos antes de realizar esta operación"/>
+                    <button name="action_confirm" string="Confirmar" invisible="state not in ('draft', 'confirmed')" type="object" class="oe_highlight"/>
                     <button name="action_cancel" string="Cancelar" invisible="state not in ('draft', 'confirmed', 'done')" type="object"/>
                     <button name="action_cancel_draft" string="Cambiar a Borrador" invisible="state != 'cancel'" type="object"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
                 </header>
                 <sheet>
                     <group>
@@ -157,7 +155,7 @@
                         </group>
                         <group>
                             <field name="account_id"/>
-                            <field name="number" placeholder="14 dígitos: año, mes y 8 de correlativo" required="type in ('out_invoice', 'out_refund')" readonly="type not in ('out_invoice', 'out_refund')"/>
+                            <field name="number" placeholder="14 dígitos: año, mes y 8 de correlativo" required="type in ('out_invoice', 'out_refund')" readonly="type not in ('out_invoice', 'out_refund') or state in ('done', 'cancel')"/>
                             <field name="date_uid" required="1"/>
                             <field name="invoice_number"/>
                             <field name="automatic_income_wh" invisible="1"/>

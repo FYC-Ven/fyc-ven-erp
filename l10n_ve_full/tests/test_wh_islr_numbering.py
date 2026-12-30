@@ -22,4 +22,4 @@ class TestWhIslrNumbering(TransactionCase):
         for number in (False, "2026", "2026-12-00044627"):
             doc = self.env["account.wh.islr.doc"].new({"type": "out_invoice", "number": number})
             with self.assertRaises(UserError, msg=str(number)):
-                doc.action_done()
+                doc.action_confirm()

@@ -4,6 +4,7 @@ from odoo import fields, models
 class AccountWhIslrDocLine(models.Model):
     _name = "account.wh.islr.doc.line"
     _description = "Línea de Documento de Retención de ISLR"
+    _rec_name = "concept_id"
 
     name = fields.Char(string="Descripción")
     invoice_id = fields.Many2one("account.move", string="Factura", ondelete="set null")

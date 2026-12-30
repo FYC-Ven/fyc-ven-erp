@@ -2,6 +2,11 @@
 
 Empieza en la 19.0.2.2.2. Lo anterior está en el historial de git (`git log -- l10n_ve_full`).
 
+## 19.0.2.5.1 (2026-12-30)
+- Retención de ISLR en un solo paso: «Confirmar» asigna el número, genera el asiento y la deja Realizada (se quita
+  el botón «Realizar»). El número de comprobante ya no se puede editar después.
+- La columna «Conceptos de Retención» de las facturas salía vacía: ahora muestra el concepto.
+
 ## 19.0.2.5.0 (2026-12-30)
 - Retención de ISLR con los criterios de la de IVA: campo «N° de Factura» (se puede buscar), correlativo de
   proveedores con año y mes de la fecha contable y sin huecos, y 14 digitos obligatorios en el comprobante del cliente.

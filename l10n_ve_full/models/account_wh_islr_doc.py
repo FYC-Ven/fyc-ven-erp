@@ -186,9 +186,10 @@ class AccountWhIslrDoc(models.Model):
         self.invoice_ids = [(0, 0, {"invoice_id": inv.id}) for inv in withholdable]
 
     def action_confirm(self):
+        """Un solo paso: confirma y realiza la retención (número, asiento contable y conciliación)."""
         for doc in self:
-            doc.write({"state": "confirmed", "automatic_income_wh": doc.company_id.automatic_income_wh})
-        return True
+            doc.write({"automatic_income_wh": doc.company_id.automatic_income_wh})
+        return self.action_done()
 
     def _supplier_number(self):
         """Número del comprobante de un proveedor: un solo correlativo, con el año y el mes de la fecha
