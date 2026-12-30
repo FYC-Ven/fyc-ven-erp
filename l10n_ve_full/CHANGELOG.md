@@ -2,6 +2,13 @@
 
 Empieza en la 19.0.2.2.2. Lo anterior está en el historial de git (`git log -- l10n_ve_full`).
 
+## 19.0.2.4.1 (2026-12-30)
+- El campo «Descripción» de la retención de IVA pasa a ser «N° de Factura» y muestra el número de la factura retenida
+  (el del proveedor en compras), para poder ubicarla buscando por ese número. Antes decía «IVA WH ... - ORIGIN ...».
+  La migración actualiza las retenciones que ya existen.
+- Al confirmar una retención de proveedor, el número respaldado solo se reutiliza si es del mismo proveedor y compañía
+  (antes bastaba con que la descripción coincidiera).
+
 ## 19.0.2.4.0 (2026-12-07, rama ambiente-2027)
 - En compañías con el plan de cuentas FYC (`l10n_ve_fyc_chart`), las cuentas de IVA, retenciones de IVA e ISLR,
   ITF e IGTF salen de ese plan (no se crean cuentas). La retención de ISLR de ventas usa una cuenta de activo y la

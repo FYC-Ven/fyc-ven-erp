@@ -238,7 +238,11 @@ class AccountWhIva(models.Model):
         self.check_wh_taxes()
         self.write_wh_invoices()
 
-        existing = self.env["account.wh.iva"].search([("name", "=", self.name), ("number_2", "!=", False)], limit=1)
+        # el número respaldado solo se reutiliza para la misma factura del mismo proveedor y compañía:
+        # dos proveedores pueden tener facturas con el mismo número
+        existing = self.name and self.env["account.wh.iva"].search(
+            [("name", "=", self.name), ("partner_id", "=", self.partner_id.id),
+             ("company_id", "=", self.company_id.id), ("number_2", "!=", False)], limit=1)
         if not existing:
             if self.type in ("in_invoice", "in_refund"):
                 self.number = self._update_ret_number()
@@ -294,7 +298,10 @@ class AccountWhIva(models.Model):
         return super().unlink()
 
     number_2 = fields.Char("Número respaldo")
-    name = fields.Char(string="Descripción", help="Descripción de la retención", tracking=True)
+    name = fields.Char(
+        string="N° de Factura", compute="_compute_name", store=True, readonly=False, tracking=True,
+        help="Número de la factura objeto de la retención",
+    )
     number = fields.Char(string="Número de Comprobante", help="Número de Retención de IVA", tracking=True)
     type = fields.Selection(
         [
@@ -335,6 +342,23 @@ class AccountWhIva(models.Model):
     consolidate_vat_wh = fields.Boolean(string="Consolidar Semana de Retención de IVA")
     third_party_id = fields.Many2one("res.partner", string="Socio de terceros")
     withholding_rate = fields.Float(compute="_compute_amount_ret_all", store=True)
+
+    def _invoice_numbers(self):
+        """Números de las facturas retenidas: el del proveedor en compras, el nuestro en ventas."""
+        self.ensure_one()
+        numbers = []
+        for invoice in self.wh_lines.invoice_id:
+            number = invoice.is_purchase_document() and invoice.supplier_invoice_number or invoice.name
+            if number and number != "/" and number not in numbers:
+                numbers.append(number)
+        return numbers
+
+    @api.depends("wh_lines.invoice_id.name", "wh_lines.invoice_id.supplier_invoice_number",
+                 "wh_lines.invoice_id.move_type")
+    def _compute_name(self):
+        for retention in self:
+            # sin facturas con número se conserva lo que hubiera
+            retention.name = ", ".join(retention._invoice_numbers()) or retention.name
 
     @api.depends("wh_lines.amount_tax_ret", "wh_lines.base_ret")
     def _compute_amount_ret_all(self):

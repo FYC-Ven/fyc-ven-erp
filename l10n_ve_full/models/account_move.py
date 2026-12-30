@@ -465,7 +465,6 @@ class AccountMove(models.Model):
                     else:
                         type_invoice, journal = move.move_type, acc_partner.purchase_sales_id.id
                     values = {
-                        "name": "IVA WH CLIENTE - ORIGIN %s" % move.name,
                         "type": type_invoice,
                         "account_id": acc_id,
                         "partner_id": acc_partner.id,
@@ -483,7 +482,6 @@ class AccountMove(models.Model):
                     else:
                         type_invoice, journal = move.move_type, acc_partner.purchase_journal_id.id
                     values = {
-                        "name": "IVA WH - ORIGIN %s" % (move.supplier_invoice_number or move.name),
                         "type": type_invoice,
                         "account_id": acc_id,
                         "journal_id": journal,
